@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import time
+import traceback
 import uuid
 
 from agents import check_poster, explain_plan, read_poster
@@ -40,7 +41,10 @@ def handler(event, _context):
         if path == "/extract":
             image = base64.b64decode(body["image"])
             concerts = read_poster(image)
-            _store(image, concerts)
+            try:
+                _store(image, concerts)
+            except Exception:  # archiving is a bonus; never lose a good reading over it
+                traceback.print_exc()
             return _reply(200, {"concerts": concerts})
         if path == "/check":
             image = base64.b64decode(body["image"])
@@ -52,3 +56,6 @@ def handler(event, _context):
         return _reply(200, plan(body["concerts"], body.get("prefs", {})))
     except (KeyError, ValueError, TypeError, AttributeError) as err:
         return _reply(400, {"error": str(err)})
+    except Exception:  # Bedrock throttling, timeouts, access errors: logged to CloudWatch
+        traceback.print_exc()
+        return _reply(502, {"error": "the AI service did not answer in time; please try again"})
