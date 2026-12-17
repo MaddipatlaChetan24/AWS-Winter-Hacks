@@ -76,14 +76,25 @@ def _public(c):
     return {k: v for k, v in c.items() if not k.startswith("_")}
 
 
+def _matches(c, prefs):
+    """(is a favourite artist, favourite ragas it features)."""
+    artist = any(_norm(a) in _norm(c["artist"]) for a in prefs.get("artists", []) if _norm(a))
+    wanted = [_norm(r) for r in prefs.get("ragas", []) if _norm(r)]
+    ragas = [r for r in c.get("ragas") or [] if any(w in _norm(r) for w in wanted)]
+    return artist, ragas
+
+
 def _score(c, prefs):
-    score = 1
-    if any(_norm(a) in _norm(c["artist"]) for a in prefs.get("artists", []) if _norm(a)):
-        score += 10
-    ragas = _norm(" ".join(c.get("ragas") or []))
-    if any(_norm(r) in ragas for r in prefs.get("ragas", []) if _norm(r)):
-        score += 5
-    return score
+    artist, ragas = _matches(c, prefs)
+    return 1 + 10 * artist + 5 * bool(ragas)
+
+
+def _why(c, prefs):
+    artist, ragas = _matches(c, prefs)
+    reasons = ["one of your favourite artists"] if artist else []
+    if ragas:
+        reasons.append("features " + ", ".join(ragas))
+    return reasons or ["fits your free time without a clash"]
 
 
 def _is_free(c, prefs):
@@ -98,6 +109,23 @@ def _travel(a, b, prefs):
     if _norm(a["venue"]) == _norm(b["venue"]):
         return 0
     return min(max(int(prefs.get("travel_min", DEFAULT_TRAVEL_MIN)), 0), 240)
+
+
+def _reachable(a, b, prefs):
+    """You can attend a, then get to b before it starts."""
+    return a["_end"] + timedelta(minutes=_travel(a, b, prefs)) <= b["_start"]
+
+
+def _dropped_reason(c, chosen, prefs):
+    if not _is_free(c, prefs):
+        return "outside your free hours"
+    for other in chosen:
+        if other["date"] == c["date"] and not (_reachable(c, other, prefs) or _reachable(other, c, prefs)):
+            what = f'{other["artist"]} at {other["venue"]} ({other["start"]}-{other["end"]})'
+            overlap = c["_start"] < other["_end"] and other["_start"] < c["_end"]
+            return ("clashes with " if overlap else "not enough travel time to or from ") + what
+    return "did not fit the best plan"
+
 
 def plan(concerts, prefs):
     """Highest-scoring set of concerts you can actually attend (longest path in a DAG)."""
@@ -124,4 +152,16 @@ def plan(concerts, prefs):
             chain.append(items[i])
             i = prev[i]
         schedule.extend(reversed(chain))
-    return {"schedule": [_public(c) for c in schedule], "needs_review": review}
+
+    picked = []
+    for n, c in enumerate(schedule):
+        out = {**_public(c), "why": _why(c, prefs)}
+        before = schedule[n - 1] if n else None
+        if before and before["date"] == c["date"]:
+            out["gap_before_min"] = int((c["_start"] - before["_end"]).total_seconds() // 60)
+            out["venue_change"] = _norm(before["venue"]) != _norm(c["venue"])
+        picked.append(out)
+    taken = {id(c) for c in schedule}
+    dropped = [{**_public(c), "reason": _dropped_reason(c, schedule, prefs)}
+               for c in usable if id(c) not in taken]
+    return {"schedule": picked, "dropped": dropped, "needs_review": review}

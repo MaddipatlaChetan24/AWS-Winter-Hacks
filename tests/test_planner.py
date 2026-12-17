@@ -64,3 +64,36 @@ def test_confirmed_entry_wins_its_slot_and_duplicate_ids_merge():
     out = plan([c("a", "10:00", None, id="1", confirmed=True), c("A", "10:00", None, id="2"),
                 c("b", "10:00", None, id="3")], {})
     assert out["schedule"][0]["ids"] == ["1", "2"] and [x["id"] for x in out["needs_review"]] == ["3"]
+
+
+def test_why_each_concert_was_picked():
+    items = [c("Star", "10:00", "12:00", ragas=["Todi"]), c("x", "13:00", "14:00"),
+             c("y", "15:00", "16:00", ragas=["Kalyani", "Bhairavi"])]
+    out = plan(items, {"artists": ["star"], "ragas": ["kalyani"]})
+    assert [x["why"] for x in out["schedule"]] == [
+        ["one of your favourite artists"], ["fits your free time without a clash"], ["features Kalyani"]]
+
+
+def test_dropped_concerts_say_why():
+    items = [c("star", "10:00", "13:00"), c("x", "10:30", "11:30", "B"),
+             c("near", "13:10", "14:00", "B"), c("late", "22:00", "23:00")]
+    out = plan(items, {"artists": ["star"], "to": "21:30", "travel_min": 30})
+    reasons = {x["artist"]: x["reason"] for x in out["dropped"]}
+    assert reasons == {"x": "clashes with star at A (10:00-13:00)",
+                       "near": "not enough travel time to or from star at A (10:00-13:00)",
+                       "late": "outside your free hours"}
+    assert out["needs_review"] == []
+
+
+def test_gap_and_venue_change_between_concerts():
+    out = plan([c("one", "10:00", "11:00"), c("two", "11:45", "12:30", "B"),
+                c("three", "13:00", "14:00", "B")], {"travel_min": 30})
+    first, second, third = out["schedule"]
+    assert "gap_before_min" not in first
+    assert (second["gap_before_min"], second["venue_change"]) == (45, True)
+    assert (third["gap_before_min"], third["venue_change"]) == (30, False)
+
+
+def test_gap_is_not_carried_across_days():
+    out = plan([c("one", "10:00", "11:00"), {**c("two", "10:00", "11:00"), "date": "2026-12-21"}], {})
+    assert all("gap_before_min" not in x for x in out["schedule"])
