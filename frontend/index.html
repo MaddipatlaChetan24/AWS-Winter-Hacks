@@ -3,130 +3,358 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Margazhi Planner</title><link rel="icon" href="data:,">
 <style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#fffaf2;color:#2b1d14}
-h1{color:#8a1c2b;margin-bottom:0}input,button{font:inherit;padding:8px;margin:4px 0;border:1px solid #c9b8a6;border-radius:6px}
-input{box-sizing:border-box;width:100%}button{background:#8a1c2b;color:#fff;cursor:pointer}
-.card{background:#fff;border:1px solid #e6d8c8;border-radius:8px;padding:12px;margin:8px 0}.warn{border-color:#d08700}
-.card input{width:auto;max-width:100%}small{color:#7a6a5c}
-a.button{display:inline-block;background:#8a1c2b;color:#fff;padding:8px;margin:4px 0;border-radius:6px;text-decoration:none}
-.gap{color:#7a6a5c;font-size:14px;margin:0 12px}.why{color:#5b4a3c;font-size:14px}
+:root{--red:#8a1c2b;--ink:#2b1d14;--muted:#7a6a5c;--line:#e6d8c8;--bg:#fffaf2;--gold:#d08700;--ok:#2f6b3a}
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:auto;padding:16px;background:var(--bg);color:var(--ink)}
+h1{color:var(--red);margin:0;font-size:30px}h2{margin:28px 0 8px;font-size:20px}h3{margin:20px 0 6px;font-size:17px}
+.lead{margin:2px 0 16px;color:var(--muted)}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;margin-right:6px}
+input,button,select,textarea{font:inherit;padding:8px;border:1px solid #c9b8a6;border-radius:6px;background:#fff;color:inherit}
+input,select,textarea{width:100%}textarea{min-height:64px;resize:vertical}
+button,a.button{background:var(--red);color:#fff;border-color:var(--red);cursor:pointer;text-decoration:none;display:inline-block;padding:8px 12px;border-radius:6px}
+button.ghost{background:#fff;color:var(--red)}button:disabled{opacity:.5;cursor:wait}button.small{padding:4px 8px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{margin:4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.grid label{font-size:14px;color:var(--muted)}
+.grid label input,.grid label select{margin-top:2px;color:var(--ink)}.full{grid-column:1/-1}
+.drop{display:block;border:2px dashed #c9b8a6;border-radius:10px;padding:18px;text-align:center;background:#fff;cursor:pointer}
+.drop.over{border-color:var(--red);background:#fff3f3}.drop input{display:none}
+.poster{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
+.poster img{width:48px;height:48px;object-fit:cover;border-radius:4px;background:#eee}.poster .name{flex:1;min-width:0;overflow-wrap:anywhere}
+.chip{font-size:13px;padding:2px 8px;border-radius:12px;background:#f1e8dc;white-space:nowrap}.chip.ok{background:#e3f1e5;color:var(--ok)}
+.chip.bad{background:#fde5e5;color:#a11}.chip.busy{background:#fff1d6}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}.warn{border-left:4px solid var(--gold)}
+.card .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:8px 0}
+.card .fields label{font-size:13px;color:var(--muted)}.card details img{max-width:100%;margin-top:6px;border:1px solid var(--line)}
+.pinned{border-left:4px solid var(--red)}.time{font-weight:700}.why{color:#5b4a3c;font-size:14px}
+.gap{color:var(--muted);font-size:14px;margin:0 14px;padding-left:10px;border-left:2px dotted #c9b8a6}
+.timeline{position:relative;height:30px;background:#f4ebe0;border-radius:6px;margin:6px 0 10px;overflow:hidden}
+.timeline span{position:absolute;top:3px;bottom:3px;background:var(--red);border-radius:4px;color:#fff;font-size:11px;padding:2px 4px;overflow:hidden;white-space:nowrap}
+.timeline span.travel{background:repeating-linear-gradient(45deg,#c9b8a6 0 4px,transparent 4px 8px)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-8px}
+#status{min-height:1.5em;font-weight:600}small,.muted{color:var(--muted)}
+details summary{cursor:pointer;color:var(--red)}
+@media (max-width:480px){.grid{grid-template-columns:1fr}h1{font-size:26px}}
 </style>
+
 <h1>Margazhi Planner</h1>
-<p>Upload sabha schedules. Get a concert plan you can actually attend.</p>
-<label>Schedule posters <input type="file" id="files" accept="image/*" multiple></label>
-<button id="sample">Try a sample poster</button>
-<p><small>Posters are stored on AWS for up to 14 days. Don't upload private documents.</small></p>
-<input id="artists" placeholder="Favourite artists (comma separated)">
-<input id="ragas" placeholder="Favourite ragas (comma separated)">
-<label>Free from <input type="time" id="from" value="09:00"></label>
-<label>until <input type="time" id="to" value="21:30"></label>
-<label>Minutes between venues <input type="number" id="travel" value="30" min="0"></label>
-<button id="go">Make my plan</button>
-<p id="status" role="status"></p>
+<p class="lead">Upload sabha schedule posters. Get a clash-free concert plan you can actually attend.</p>
+
+<h2><span class="step">1</span>Add schedule posters</h2>
+<label class="drop" id="drop">
+  <strong>Choose poster photos</strong> or drop them here
+  <input type="file" id="files" accept="image/*" multiple>
+  <br><small>English and Tamil. Posters are stored on AWS for up to 14 days; don't upload private documents.</small>
+</label>
+<div class="row"><button class="ghost" id="sample">Try a sample poster</button></div>
+<div id="posters"></div>
+
+<h2><span class="step">2</span>Tell us what you like</h2>
+<label for="wish" class="muted">Describe it in your own words (optional)</label>
+<textarea id="wish" maxlength="500" placeholder="e.g. I love Todi and Kalyani, free after 4 pm, at most 2 concerts a day, lunch 1 to 2"></textarea>
+<div class="row"><button class="ghost" id="fill">Fill in the settings for me</button></div>
+<div class="grid">
+  <label class="full">Favourite artists (comma separated)<input id="artists"></label>
+  <label class="full">Favourite ragas (comma separated)<input id="ragas"></label>
+  <label>Free from<input type="time" id="from" value="09:00"></label>
+  <label>Until<input type="time" id="to" value="21:30"></label>
+  <label>Minutes between venues<input type="number" id="travel" value="30" min="0" max="240"></label>
+  <label>Concerts a day<select id="max"><option value="">No limit</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  <label>Meal break from (optional)<input type="time" id="meal_from"></label>
+  <label>Meal break until<input type="time" id="meal_to"></label>
+</div>
+<details id="pairs-box" hidden><summary>Travel time between specific venues</summary><div id="pairs"></div></details>
+
+<h2><span class="step">3</span>Your plan</h2>
+<div class="row"><button id="go">Make my plan</button><button class="ghost" id="reset">Start over</button></div>
+<p id="status" role="status" aria-live="polite"></p>
 <div id="review"></div><div id="plan"></div>
+
 <script>
 const API = "PASTE_API_URL_HERE";
+const STORE = "margazhi-planner-v2";
 const $ = id => document.getElementById(id);
-let concerts = [], nextId = 0, icsUrl = null;
-const add = found => concerts.push(...found.map(c => ({...c, id: String(++nextId)})));
+const FIELDS = ["artists", "ragas", "from", "to", "travel", "max", "meal_from", "meal_to", "wish"];
+let concerts = [], posters = [], pinned = [], pairs = {}, nextId = 0, icsUrl = null, busy = 0;
+
+/* ---------- helpers ---------- */
+function el(tag, text, parent, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  if (parent) parent.append(e);
+  return e;
+}
 const list = id => $(id).value.split(",").map(s => s.trim()).filter(Boolean);
+const minutes = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const dayName = d => new Date(d + "T00:00").toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short"});
+const pairKey = (a, b) => [a, b].sort().join(" | ");
 
 async function post(path, body) {
+  if (API.startsWith("PASTE")) throw new Error("the API address is not set in index.html yet");
   const r = await fetch(API + path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.error || data.message || r.statusText);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || data.message || r.statusText || "request failed");
   return data;
 }
 async function shrink(file) {
   const img = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
-  c.width = img.width * k; c.height = img.height * k;
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", .85).split(",")[1];
 }
-function el(tag, text, parent) {
-  const e = document.createElement(tag); e.textContent = text; parent.append(e); return e;
+async function run(task, label = "Working...") {
+  busy++; $("go").disabled = true; $("status").textContent = label;
+  try { $("status").textContent = (await task()) || ""; }
+  catch (e) { $("status").textContent = "Something went wrong: " + e.message; }
+  finally { if (--busy === 0) $("go").disabled = false; save(); }
 }
-async function replan() {
-  const out = await post("/plan", {concerts, prefs: {artists: list("artists"), ragas: list("ragas"),
-    from: $("from").value, to: $("to").value, travel_min: Number($("travel").value || 30)}});
-  $("review").replaceChildren(); $("plan").replaceChildren();
-  if (out.needs_review.length) el("h2", "Please check these", $("review"));
-  for (const item of out.needs_review) {
-    const box = el("div", "", $("review")); box.className = "card warn";
-    el("small", item.note ? `${item.reason}: ${item.note}` : item.reason, box); el("br", "", box);
-    const inputs = {};
-    for (const [key, type] of [["artist","text"],["venue","text"],["date","date"],["start","time"],["end","time"]]) {
-      const label = el("label", key + " ", box), i = el("input", "", label);
-      i.type = type; i.value = item[key] || ""; inputs[key] = i;
-    }
-    if (item.assumed_end) inputs.end.value = "";
-    el("button", "Confirm", box).onclick = () => {
-      const c = concerts.find(x => x.id === item.id);
-      if (!c) return;
-      for (const k in inputs) c[k] = inputs[k].value || null;
-      c.confirmed = true; run(replan);
-    };
-    el("button", "Remove", box).onclick = () => { concerts = concerts.filter(x => x.id !== item.id); run(replan); };
-  }
-  el("h2", out.schedule.length ? "Your plan" : "No concerts fit your free hours", $("plan"));
-  if (out.schedule.length) {
-    const why = el("button", "Explain this plan", $("plan"));
-    why.onclick = () => run(async () => {
-      el("p", (await post("/explain", {schedule: out.schedule})).text, $("plan")); why.remove();
-    });
-    if (icsUrl) URL.revokeObjectURL(icsUrl);
-    icsUrl = URL.createObjectURL(new Blob([out.ics], {type: "text/calendar"}));
-    const cal = el("a", "Add to my calendar (.ics)", $("plan"));
-    cal.className = "button"; cal.href = icsUrl; cal.download = "margazhi-plan.ics";
-  }
-  let day = "";
-  for (const c of out.schedule) {
-    if (c.date !== day) {
-      day = c.date;
-      el("h3", new Date(day + "T00:00").toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short"}), $("plan"));
-    }
-    if (c.gap_before_min !== undefined)
-      el("div", `${c.gap_before_min} min ${c.venue_change ? "to get to " + c.venue : "break, same hall"}`, $("plan")).className = "gap";
-    const box = el("div", "", $("plan")); box.className = "card";
-    el("strong", `${c.start}-${c.end}${c.assumed_end ? " (end assumed)" : ""}`, box);
-    el("div", `${c.artist}, ${c.venue}`, box);
-    el("div", "Why: " + c.why.join("; "), box).className = "why";
-    el("button", "Cancelled? Replan", box).onclick = () => {
-      concerts = concerts.filter(x => !c.ids.includes(x.id));
+
+/* ---------- saved in this browser (no images) ---------- */
+function save() {
+  const form = Object.fromEntries(FIELDS.map(f => [f, $(f).value]));
+  const kept = posters.map(({id, name, state, note, count}) => ({id, name, count,
+    state: state === "done" ? "done" : "lost", note: state === "done" ? note : "reload: add this poster again"}));
+  localStorage.setItem(STORE, JSON.stringify({concerts, posters: kept, pinned, pairs, nextId, form}));
+}
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (!s) return;
+    ({concerts, pinned, pairs, nextId} = s);
+    posters = s.posters || [];
+    for (const f of FIELDS) if (s.form && f in s.form) $(f).value = s.form[f];
+  } catch { localStorage.removeItem(STORE); }
+}
+
+/* ---------- step 1: posters, one at a time, one failure never stops the rest ---------- */
+function drawPosters() {
+  $("posters").replaceChildren();
+  for (const p of posters) {
+    const row = el("div", "", $("posters"), "poster");
+    const img = el("img", "", row); img.alt = "";
+    if (p.image) img.src = "data:image/jpeg;base64," + p.image;
+    el("div", p.name, row, "name");
+    const labels = {reading: ["Reader agent is reading...", "busy"], checking: ["Checker agent is verifying...", "busy"],
+      done: [`${p.count} concert${p.count === 1 ? "" : "s"} found`, "ok"], failed: ["Failed: " + p.note, "bad"],
+      waiting: ["Waiting", ""], lost: [p.note, ""]};
+    const [text, cls] = labels[p.state];
+    el("span", text, row, "chip " + cls);
+    if (p.state === "done" && p.note) el("span", p.note, row, "chip");
+    if (p.state === "failed" && p.image) el("button", "Retry", row, "small").onclick = () => run(() => readOne(p).then(replan));
+    if (!["reading", "checking"].includes(p.state)) el("button", "Remove", row, "small ghost").onclick = () => {
+      posters = posters.filter(x => x !== p);
+      concerts = concerts.filter(c => c.poster !== p.id);
       run(replan);
     };
   }
-  if (out.dropped.length) {
-    const more = el("details", "", $("plan"));
-    el("summary", `Not in your plan (${out.dropped.length})`, more);
-    for (const c of out.dropped)
-      el("div", `${c.date} ${c.start}-${c.end} ${c.artist}, ${c.venue}: ${c.reason}`, more).className = "why";
+}
+async function readOne(p) {
+  concerts = concerts.filter(c => c.poster !== p.id);
+  try {
+    p.state = "reading"; p.note = ""; drawPosters();
+    let found = (await post("/extract", {image: p.image})).concerts;
+    p.state = "checking"; drawPosters();
+    try { found = (await post("/check", {image: p.image, concerts: found})).concerts; }
+    catch { found = found.map(c => ({...c, unclear: true, note: "not verified"})); p.note = "not double-checked"; }
+    concerts.push(...found.map(c => ({...c, id: String(++nextId), poster: p.id})));
+    p.state = "done"; p.count = found.length;
+  } catch (e) {
+    p.state = "failed"; p.note = e.message;
   }
+  drawPosters(); save();
 }
-async function run(task) {
-  $("go").disabled = true; $("status").textContent = "Working...";
-  try { await task(); $("status").textContent = ""; }
-  catch (e) { $("status").textContent = "Something went wrong: " + e.message; }
-  $("go").disabled = false;
-}
-async function read(files) {
+async function addFiles(files) {
+  const fresh = [];
   for (const f of files) {
-    const image = await shrink(f);
-    $("status").textContent = "Reader agent is reading " + f.name;
-    let found = (await post("/extract", {image})).concerts;
-    $("status").textContent = "Checker agent is verifying " + f.name;
-    try { found = (await post("/check", {image, concerts: found})).concerts; }
-    catch { found = found.map(c => ({...c, unclear: true, note: "not verified"})); }
-    add(found);
+    const p = {id: "p" + (++nextId), name: f.name, state: "waiting", image: null};
+    try { p.image = await shrink(f); } catch { p.state = "failed"; p.note = "not a readable image"; }
+    posters.push(p); fresh.push(p);
   }
+  drawPosters();
+  for (const p of fresh) if (p.image) await readOne(p);
+  const failed = fresh.filter(p => p.state === "failed").length;
   await replan();
+  if (failed) throw new Error(`${failed} poster${failed > 1 ? "s" : ""} could not be read. Use Retry.`);
 }
-$("files").onchange = () => run(() => read($("files").files));
+
+/* ---------- step 2: preferences ---------- */
+function prefs() {
+  return {artists: list("artists"), ragas: list("ragas"), from: $("from").value, to: $("to").value,
+    travel_min: Number($("travel").value || 30), max_per_day: $("max").value ? Number($("max").value) : null,
+    meal_from: $("meal_from").value && $("meal_to").value ? $("meal_from").value : null,
+    meal_to: $("meal_from").value && $("meal_to").value ? $("meal_to").value : null,
+    pinned, travel: Object.entries(pairs).filter(([, m]) => m !== "").map(([k, m]) => {
+      const [a, b] = k.split(" | "); return {a, b, min: Number(m)};
+    })};
+}
+function drawPairs() {
+  const venues = [...new Set(concerts.map(c => (c.venue || "").trim()).filter(Boolean))].sort().slice(0, 8);
+  $("pairs-box").hidden = venues.length < 2;
+  $("pairs").replaceChildren();
+  el("small", "Leave blank to use the general number above.", $("pairs"));
+  for (let i = 0; i < venues.length; i++) for (let j = i + 1; j < venues.length; j++) {
+    const key = pairKey(venues[i], venues[j]);
+    const row = el("label", `${venues[i]} ↔ ${venues[j]} (minutes)`, $("pairs"), "row");
+    const input = el("input", "", row); input.type = "number"; input.min = 0; input.max = 240;
+    input.style.maxWidth = "90px"; input.value = pairs[key] ?? "";
+    input.onchange = () => { pairs[key] = input.value; save(); };
+  }
+}
+$("fill").onclick = () => run(async () => {
+  if (!$("wish").value.trim()) throw new Error("write what you like in the box first");
+  const got = (await post("/prefs", {text: $("wish").value})).prefs;
+  const set = {artists: (got.artists || []).join(", "), ragas: (got.ragas || []).join(", "), from: got.from,
+    to: got.to, travel: got.travel_min, max: got.max_per_day, meal_from: got.meal_from, meal_to: got.meal_to};
+  const changed = [];
+  for (const [id, v] of Object.entries(set)) if (v !== undefined && v !== null && v !== "") {
+    $(id).value = id === "max" ? String(Math.min(v, 4)) : v; changed.push(id.replace("_", " "));
+  }
+  if (!changed.length) throw new Error("the preferences agent found no settings in that text");
+  save();
+  return "Preferences agent filled in: " + changed.join(", ") + ". Check them, then make your plan.";
+}, "Preferences agent is reading your request...");
+
+/* ---------- step 3: plan ---------- */
+function timeline(day, items) {
+  const starts = items.map(c => minutes(c.start)), ends = items.map(c => {
+    const e = minutes(c.end); return e <= minutes(c.start) ? e + 1440 : e; });
+  const lo = Math.floor(Math.min(...starts) / 60) * 60, hi = Math.ceil(Math.max(...ends) / 60) * 60, span = hi - lo || 60;
+  const bar = el("div", "", null, "timeline"); bar.setAttribute("aria-hidden", "true");
+  items.forEach((c, i) => {
+    if (c.venue_change) {
+      const t = el("span", "", bar, "travel");
+      t.style.left = (ends[i - 1] - lo) / span * 100 + "%"; t.style.width = (starts[i] - ends[i - 1]) / span * 100 + "%";
+    }
+    const s = el("span", c.artist, bar);
+    s.style.left = (starts[i] - lo) / span * 100 + "%"; s.style.width = (ends[i] - starts[i]) / span * 100 + "%";
+  });
+  const scale = el("div", "", null, "scale");
+  for (const m of [lo, (lo + hi) / 2, hi]) el("span", `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, scale);
+  return [bar, scale];
+}
+function togglePin(ids) {
+  const on = ids.some(i => pinned.includes(i));
+  pinned = on ? pinned.filter(i => !ids.includes(i)) : [...pinned, ...ids];
+  run(replan);
+}
+function shareText(schedule) {
+  let day = "", lines = ["My Margazhi plan"];
+  for (const c of schedule) {
+    if (c.date !== day) { day = c.date; lines.push("", dayName(day)); }
+    lines.push(`${c.start}-${c.end} ${c.artist}, ${c.venue}`);
+  }
+  return lines.join("\n");
+}
+function drawReview(items) {
+  $("review").replaceChildren();
+  if (!items.length) return;
+  el("h3", `Please check ${items.length} entr${items.length === 1 ? "y" : "ies"} before planning`, $("review"));
+  el("p", "The app does not guess. Fix anything wrong, then confirm or remove each one.", $("review"), "muted");
+  for (const item of items) {
+    const box = el("div", "", $("review"), "card warn");
+    el("strong", item.note ? `${item.reason}: ${item.note}` : item.reason, box);
+    const fields = el("div", "", box, "fields"), inputs = {};
+    for (const [key, type] of [["artist", "text"], ["venue", "text"], ["date", "date"], ["start", "time"], ["end", "time"]]) {
+      const label = el("label", key, fields), i = el("input", "", label);
+      i.type = type; i.value = item[key] || ""; inputs[key] = i;
+    }
+    if (item.assumed_end) inputs.end.value = "";
+    const source = concerts.find(x => x.id === item.id), poster = source && posters.find(p => p.id === source.poster);
+    if (poster && poster.image) {
+      const d = el("details", "", box); el("summary", "Compare with the poster", d);
+      const img = el("img", "", d); img.alt = "poster " + poster.name; img.src = "data:image/jpeg;base64," + poster.image;
+    }
+    const row = el("div", "", box, "row");
+    el("button", "Confirm", row).onclick = () => {
+      if (!source) return;
+      for (const k in inputs) source[k] = inputs[k].value || null;
+      source.confirmed = true; run(replan);
+    };
+    el("button", "Remove", row, "ghost").onclick = () => { concerts = concerts.filter(x => x.id !== item.id); run(replan); };
+  }
+}
+function drawPlan(out) {
+  const plan = $("plan"); plan.replaceChildren();
+  if (!concerts.length) return;
+  if (!out.schedule.length) { el("p", "No concerts fit your free hours yet.", plan, "muted"); }
+  else {
+    const bar = el("div", "", plan, "row");
+    const why = el("button", "Explain this plan", bar, "ghost");
+    why.onclick = () => run(async () => {
+      el("p", (await post("/explain", {schedule: out.schedule})).text, $("explained"), "card");
+      why.remove();
+    }, "Explainer agent is writing...");
+    if (icsUrl) URL.revokeObjectURL(icsUrl);
+    icsUrl = URL.createObjectURL(new Blob([out.ics], {type: "text/calendar"}));
+    const cal = el("a", "Add to calendar", bar, "button"); cal.href = icsUrl; cal.download = "margazhi-plan.ics";
+    const wa = el("a", "Share on WhatsApp", bar, "button"); wa.target = "_blank"; wa.rel = "noopener";
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText(out.schedule));
+    el("div", "", plan).id = "explained";
+    const days = [...new Set(out.schedule.map(c => c.date))];
+    for (const day of days) {
+      const items = out.schedule.filter(c => c.date === day);
+      el("h3", `${dayName(day)} · ${items.length} concert${items.length > 1 ? "s" : ""}`, plan);
+      plan.append(...timeline(day, items));
+      for (const c of items) {
+        if (c.gap_before_min !== undefined)
+          el("div", `${c.gap_before_min} min gap${c.venue_change ? ", then go to " + c.venue : ", same hall"}`, plan, "gap");
+        const isPinned = c.ids.some(i => pinned.includes(i));
+        const box = el("div", "", plan, "card" + (isPinned ? " pinned" : ""));
+        el("div", `${c.start}–${c.end}${c.assumed_end ? " (end assumed)" : ""}`, box, "time");
+        el("div", `${c.artist}, ${c.venue}`, box);
+        if (c.ragas && c.ragas.length) el("div", "Ragas: " + c.ragas.join(", "), box, "muted");
+        el("div", "Why: " + c.why.join("; "), box, "why");
+        const row = el("div", "", box, "row");
+        el("button", isPinned ? "★ Pinned" : "☆ Must-see", row, "small ghost").onclick = () => togglePin(c.ids);
+        el("button", "Cancelled? Replan", row, "small ghost").onclick = () => {
+          concerts = concerts.filter(x => !c.ids.includes(x.id));
+          pinned = pinned.filter(i => !c.ids.includes(i));
+          run(replan);
+        };
+      }
+    }
+  }
+  if (out.dropped.length) {
+    const more = el("details", "", plan);
+    el("summary", `Not in your plan (${out.dropped.length})`, more);
+    for (const c of out.dropped) {
+      const box = el("div", "", more, "card");
+      el("div", `${dayName(c.date)} ${c.start}–${c.end} · ${c.artist}, ${c.venue}`, box);
+      el("div", c.reason, box, "why");
+      el("button", "Pin as must-see", box, "small ghost").onclick = () => togglePin(c.ids);
+    }
+  }
+}
+async function replan() {
+  drawPairs();
+  if (!concerts.length) { $("review").replaceChildren(); $("plan").replaceChildren(); return; }
+  const out = await post("/plan", {concerts, prefs: prefs()});
+  drawReview(out.needs_review);
+  drawPlan(out);
+}
+
+/* ---------- wiring ---------- */
+$("files").onchange = () => { const files = [...$("files").files]; $("files").value = ""; run(() => addFiles(files), "Reading posters..."); };
+const drop = $("drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => {
+  e.preventDefault(); drop.classList.remove("over");
+  const files = [...e.dataTransfer.files].filter(f => f.type.startsWith("image/"));
+  if (files.length) run(() => addFiles(files), "Reading posters...");
+};
 $("sample").onclick = () => run(async () => {
   const blob = await (await fetch("sample-poster.jpg")).blob();
-  await read([new File([blob], "the sample poster", {type: "image/jpeg"})]);
-});
-$("go").onclick = () => run(replan);
+  await addFiles([new File([blob], "Sample poster (fictional)", {type: "image/jpeg"})]);
+}, "Reading the sample poster...");
+$("go").onclick = () => run(async () => { await replan(); }, "Planning...");
+$("reset").onclick = () => {
+  if (!confirm("Remove all posters, concerts and settings?")) return;
+  localStorage.removeItem(STORE); location.reload();
+};
+for (const f of FIELDS) $(f).addEventListener("change", save);
+restore(); drawPosters();
+if (concerts.length) run(replan, "Restoring your plan...");
 </script>
 </html>
