@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Margazhi Planner</title>
+<title>Margazhi Planner</title><link rel="icon" href="data:,">
 <style>
 body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#fffaf2;color:#2b1d14}
 h1{color:#8a1c2b;margin-bottom:0}input,button{font:inherit;padding:8px;margin:4px 0;border:1px solid #c9b8a6;border-radius:6px}
 input{box-sizing:border-box;width:100%}button{background:#8a1c2b;color:#fff;cursor:pointer}
 .card{background:#fff;border:1px solid #e6d8c8;border-radius:8px;padding:12px;margin:8px 0}.warn{border-color:#d08700}
 .card input{width:auto;max-width:100%}small{color:#7a6a5c}
+a.button{display:inline-block;background:#8a1c2b;color:#fff;padding:8px;margin:4px 0;border-radius:6px;text-decoration:none}
+.gap{color:#7a6a5c;font-size:14px;margin:0 12px}.why{color:#5b4a3c;font-size:14px}
 </style>
 <h1>Margazhi Planner</h1>
 <p>Upload sabha schedules. Get a concert plan you can actually attend.</p>
@@ -25,7 +27,7 @@ input{box-sizing:border-box;width:100%}button{background:#8a1c2b;color:#fff;curs
 <script>
 const API = "PASTE_API_URL_HERE";
 const $ = id => document.getElementById(id);
-let concerts = [], nextId = 0;
+let concerts = [], nextId = 0, icsUrl = null;
 const add = found => concerts.push(...found.map(c => ({...c, id: String(++nextId)})));
 const list = id => $(id).value.split(",").map(s => s.trim()).filter(Boolean);
 
@@ -73,6 +75,10 @@ async function replan() {
     why.onclick = () => run(async () => {
       el("p", (await post("/explain", {schedule: out.schedule})).text, $("plan")); why.remove();
     });
+    if (icsUrl) URL.revokeObjectURL(icsUrl);
+    icsUrl = URL.createObjectURL(new Blob([out.ics], {type: "text/calendar"}));
+    const cal = el("a", "Add to my calendar (.ics)", $("plan"));
+    cal.className = "button"; cal.href = icsUrl; cal.download = "margazhi-plan.ics";
   }
   let day = "";
   for (const c of out.schedule) {
@@ -80,13 +86,22 @@ async function replan() {
       day = c.date;
       el("h3", new Date(day + "T00:00").toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short"}), $("plan"));
     }
+    if (c.gap_before_min !== undefined)
+      el("div", `${c.gap_before_min} min ${c.venue_change ? "to get to " + c.venue : "break, same hall"}`, $("plan")).className = "gap";
     const box = el("div", "", $("plan")); box.className = "card";
     el("strong", `${c.start}-${c.end}${c.assumed_end ? " (end assumed)" : ""}`, box);
     el("div", `${c.artist}, ${c.venue}`, box);
+    el("div", "Why: " + c.why.join("; "), box).className = "why";
     el("button", "Cancelled? Replan", box).onclick = () => {
       concerts = concerts.filter(x => !c.ids.includes(x.id));
       run(replan);
     };
+  }
+  if (out.dropped.length) {
+    const more = el("details", "", $("plan"));
+    el("summary", `Not in your plan (${out.dropped.length})`, more);
+    for (const c of out.dropped)
+      el("div", `${c.date} ${c.start}-${c.end} ${c.artist}, ${c.venue}: ${c.reason}`, more).className = "why";
   }
 }
 async function run(task) {
