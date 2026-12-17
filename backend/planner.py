@@ -84,14 +84,46 @@ def _matches(c, prefs):
     return artist, ragas
 
 
+PIN_SCORE = 10_000  # more than every other concert in a day put together
+
+
+def _prefs(raw):
+    """Check and normalise preferences once. Bad values raise ValueError or TypeError (HTTP 400)."""
+    if not isinstance(raw, dict):
+        raise TypeError("prefs must be an object")
+    p = dict(raw)
+    p["travel_min"] = min(max(int(float(p.get("travel_min", DEFAULT_TRAVEL_MIN))), 0), 240)
+    pairs = {}
+    for pair in (p.get("travel") or [])[:100]:
+        a, b = _norm(pair.get("a")), _norm(pair.get("b"))
+        if a and b and a != b:
+            pairs[frozenset((a, b))] = min(max(int(float(pair["min"])), 0), 240)
+    p["_pairs"] = pairs
+    limit = p.get("max_per_day")
+    p["max_per_day"] = min(max(int(limit), 1), 20) if limit not in (None, "", 0) else None
+    p["_pinned"] = {str(i) for i in (p.get("pinned") or [])[:150]}
+    for key in ("from", "to", "meal_from", "meal_to"):
+        if p.get(key):
+            datetime.strptime(str(p[key]), "%H:%M")
+    if bool(p.get("meal_from")) != bool(p.get("meal_to")):
+        raise ValueError("a meal break needs both a start and an end")
+    return p
+
+
+def _pinned(c, prefs):
+    return bool(prefs["_pinned"] & set(c.get("ids") or [c.get("id")]))
+
+
 def _score(c, prefs):
     artist, ragas = _matches(c, prefs)
-    return 1 + 10 * artist + 5 * bool(ragas)
+    return 1 + 10 * artist + 5 * bool(ragas) + PIN_SCORE * _pinned(c, prefs)
 
 
 def _why(c, prefs):
     artist, ragas = _matches(c, prefs)
-    reasons = ["one of your favourite artists"] if artist else []
+    reasons = ["you pinned it as a must-see"] if _pinned(c, prefs) else []
+    if artist:
+        reasons.append("one of your favourite artists")
     if ragas:
         reasons.append("features " + ", ".join(ragas))
     return reasons or ["fits your free time without a clash"]
@@ -105,10 +137,22 @@ def _is_free(c, prefs):
     return not prefs.get("to") or c["_end"] <= _time(day, prefs["to"])
 
 
+def _hits_meal(c, prefs):
+    if not prefs.get("meal_from"):
+        return False
+    meal_start, meal_end = _time(c["date"], prefs["meal_from"]), _time(c["date"], prefs["meal_to"])
+    return c["_start"] < meal_end and meal_start < c["_end"]
+
+
+def _eligible(c, prefs):
+    return _pinned(c, prefs) or (_is_free(c, prefs) and not _hits_meal(c, prefs))
+
+
 def _travel(a, b, prefs):
-    if _norm(a["venue"]) == _norm(b["venue"]):
+    va, vb = _norm(a["venue"]), _norm(b["venue"])
+    if va == vb:
         return 0
-    return min(max(int(prefs.get("travel_min", DEFAULT_TRAVEL_MIN)), 0), 240)
+    return prefs["_pairs"].get(frozenset((va, vb)), prefs["travel_min"])
 
 
 def _reachable(a, b, prefs):
@@ -117,41 +161,62 @@ def _reachable(a, b, prefs):
 
 
 def _dropped_reason(c, chosen, prefs):
-    if not _is_free(c, prefs):
-        return "outside your free hours"
-    for other in chosen:
-        if other["date"] == c["date"] and not (_reachable(c, other, prefs) or _reachable(other, c, prefs)):
+    if not _eligible(c, prefs):
+        return "outside your free hours" if not _is_free(c, prefs) else "overlaps your meal break"
+    same_day = [o for o in chosen if o["date"] == c["date"]]
+    for other in same_day:
+        if not (_reachable(c, other, prefs) or _reachable(other, c, prefs)):
             what = f'{other["artist"]} at {other["venue"]} ({other["start"]}-{other["end"]})'
             overlap = c["_start"] < other["_end"] and other["_start"] < c["_end"]
-            return ("clashes with " if overlap else "not enough travel time to or from ") + what
+            reason = ("clashes with " if overlap else "not enough travel time to or from ") + what
+            if _pinned(c, prefs) and _pinned(other, prefs):
+                reason += "; you pinned both"
+            return reason
+    if prefs["max_per_day"] and len(same_day) >= prefs["max_per_day"]:
+        return f'you asked for at most {prefs["max_per_day"]} a day'
     return "did not fit the best plan"
 
 
+def _best_day(items, prefs):
+    """Best chain of concerts in one day with at most max_per_day items (longest path in a DAG)."""
+    n = len(items)
+    limit = min(prefs["max_per_day"] or n, n)
+    scores = [_score(c, prefs) for c in items]
+    best = [[None] * (limit + 1) for _ in items]  # best[i][k]: best chain of k concerts ending at i
+    prev = [[None] * (limit + 1) for _ in items]
+    for i in range(n):
+        best[i][1] = scores[i]
+        for j in range(i):
+            if not _reachable(items[j], items[i], prefs):
+                continue
+            for k in range(2, min(j + 2, limit) + 1):
+                if best[j][k - 1] is not None and (best[i][k] is None or best[j][k - 1] + scores[i] > best[i][k]):
+                    best[i][k], prev[i][k] = best[j][k - 1] + scores[i], j
+    top, end = None, None
+    for i in range(n):
+        for k in range(1, limit + 1):
+            if best[i][k] is not None and (top is None or best[i][k] > top):
+                top, end = best[i][k], (i, k)
+    chain = []
+    while end is not None:
+        i, k = end
+        chain.append(items[i])
+        end = (prev[i][k], k - 1) if prev[i][k] is not None else None
+    return list(reversed(chain))
+
+
 def plan(concerts, prefs):
-    """Highest-scoring set of concerts you can actually attend (longest path in a DAG)."""
+    """Highest-scoring set of concerts you can actually attend."""
+    prefs = _prefs(prefs)
     usable, review = clean(concerts)
     days = {}
     for c in usable:
-        if _is_free(c, prefs):
+        if _eligible(c, prefs):
             days.setdefault(c["date"], []).append(c)
 
     schedule = []
     for date in sorted(days):
-        items = sorted(days[date], key=lambda c: (c["_start"], c["_end"]))
-        best, prev = [], []
-        for i, c in enumerate(items):
-            top, back = 0, None
-            for j in range(i):
-                ready = items[j]["_end"] + timedelta(minutes=_travel(items[j], c, prefs))
-                if ready <= c["_start"] and best[j] > top:
-                    top, back = best[j], j
-            best.append(top + _score(c, prefs))
-            prev.append(back)
-        i, chain = max(range(len(items)), key=best.__getitem__), []
-        while i is not None:
-            chain.append(items[i])
-            i = prev[i]
-        schedule.extend(reversed(chain))
+        schedule.extend(_best_day(sorted(days[date], key=lambda c: (c["_start"], c["_end"])), prefs))
 
     picked = []
     for n, c in enumerate(schedule):
