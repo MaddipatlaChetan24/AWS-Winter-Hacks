@@ -26,7 +26,7 @@ Claude (code and draft text), including Claude Code (Claude Opus 5.5 and Claude 
 models) for code review, code, tests and documentation edits. Add any others.
 
 ## Tested so far
-- 45 Python tests (planner, including a brute-force check on 300 random days; parsing;
+- 49 Python tests (planner, including a brute-force check on 300 random days; parsing;
   API handler; calendar export).
 - 20 browser checks of the full page in headless Chrome, with the model calls replaced
   by fixed answers.

@@ -5,7 +5,7 @@ This app reads the posters and builds a clash-free concert plan.
 
 ## How it uses AWS
     Page -> API Gateway -> Lambda
-      /extract  Reader agent      -> Bedrock, then S3 + DynamoDB
+      /extract  Reader agent      -> Bedrock (skipped if this image was read before), S3 + DynamoDB
       /check    Checker agent     -> Bedrock (can only add doubt)
       /prefs    Preferences agent -> Bedrock (plain words to settings; code keeps only valid values)
       /plan     Planner           -> plain Python, repeatable; also returns an .ics calendar
@@ -50,11 +50,20 @@ Browser test of the whole page (needs Node and Google Chrome; no AWS):
     node tests/ui/flow.mjs "$PWD"
 
 ## Cost safety
-The API has no login, so set an AWS Budget alert before sharing the link.
-After judging, empty the bucket and run `sam delete`.
+Built to run on a free-tier AWS account. Bedrock model calls are the only real cost;
+the rest should stay within free allowances at hackathon scale.
+- Set an AWS Budget alert before the first model call (the API has no login).
+- A poster costs two vision calls (reader, checker). The same image again costs none:
+  readings are cached by image hash, so judges pressing "Try a sample poster" are free.
+- "Fill in the settings for me" and "Explain this plan" each cost one small text call.
+- The API is throttled to 0.5 requests a second (bursts of 3).
+- Posters (S3) and readings (DynamoDB) expire after 14 days; Lambda logs after 7.
+- Test real posters with `scripts/try_posters.py`: it asks first, calls once per poster,
+  and keeps results in `test-posters/` (ignored by git).
+- After judging, empty the bucket and run `sam delete`.
 
 ## Testing status
-- 45 Python tests: planner (including a check against brute force on 300 random days),
+- 49 Python tests: planner (including a check against brute force on 300 random days),
   poster and settings parsing, API handler, calendar file.
 - 20 browser checks in headless Chrome, run against the real handler and planner with
   the model calls replaced by fixed answers (tests/ui).
