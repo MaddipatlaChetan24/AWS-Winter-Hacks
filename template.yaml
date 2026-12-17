@@ -12,9 +12,12 @@ Resources:
         Rules:
           - {Id: expire, Status: Enabled, ExpirationInDays: 14}
   Concerts:
-    Type: AWS::Serverless::SimpleTable
+    Type: AWS::DynamoDB::Table
     Properties:
-      PrimaryKey: {Name: id, Type: String}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: id, AttributeType: S}]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+      TimeToLiveSpecification: {AttributeName: expires, Enabled: true}
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
@@ -40,7 +43,7 @@ Resources:
           TABLE: !Ref Concerts
       Policies:
         - S3WritePolicy: {BucketName: !Ref Posters}
-        - DynamoDBWritePolicy: {TableName: !Ref Concerts}
+        - DynamoDBCrudPolicy: {TableName: !Ref Concerts}
         - Statement:
             - Effect: Allow
               Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
@@ -61,6 +64,11 @@ Resources:
         Plan:
           Type: HttpApi
           Properties: {ApiId: !Ref Api, Path: /plan, Method: POST}
+  PlannerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${Planner}"
+      RetentionInDays: 7
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"

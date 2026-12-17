@@ -16,28 +16,102 @@ def call(path, body, **event):
     return out["statusCode"], json.loads(out["body"])
 
 
+class FakeTable:
+    def __init__(self):
+        self.items = {}
+
+    def get_item(self, Key):
+        return {"Item": self.items[Key["id"]]} if Key["id"] in self.items else {}
+
+    def put_item(self, Item):
+        self.items[Item["id"]] = dict(Item)
+
+    def update_item(self, Key, UpdateExpression, ExpressionAttributeValues):
+        v = ExpressionAttributeValues
+        self.items[Key["id"]].update(checked=v[":c"], checked_for=v[":f"])
+
+
+class FakeS3:
+    def __init__(self):
+        self.keys = []
+
+    def put_object(self, Bucket, Key, Body):
+        self.keys.append(Key)
+
+
 @pytest.fixture
-def fake_models(monkeypatch):
-    stored = []
-    monkeypatch.setattr(app, "read_poster", lambda image: [dict(x) for x in POSTER])
-    monkeypatch.setattr(app, "check_poster", lambda image, found: found)
+def aws(monkeypatch):
+    table, s3 = FakeTable(), FakeS3()
+    monkeypatch.setenv("BUCKET", "b")
+    monkeypatch.setenv("TABLE", "t")
+    monkeypatch.setattr(app, "_table", lambda: table)
+    monkeypatch.setattr(app, "_s3", lambda: s3)
+    return table, s3
+
+
+@pytest.fixture
+def fake_models(monkeypatch, aws):
+    calls = {"read": 0, "check": 0}
+
+    def read(image):
+        calls["read"] += 1
+        return [dict(x) for x in POSTER]
+
+    def check(image, found):
+        calls["check"] += 1
+        return [{**x, "unclear": True} for x in found]
+
+    monkeypatch.setattr(app, "read_poster", read)
+    monkeypatch.setattr(app, "check_poster", check)
     monkeypatch.setattr(app, "explain_plan", lambda schedule: f"{len(schedule)} concert(s)")
-    monkeypatch.setattr(app, "_store", lambda image, found: stored.append(image))
-    return stored
+    return calls
 
 
 IMAGE = base64.b64encode(b"jpeg bytes").decode()
 
 
-def test_extract_reads_and_stores(fake_models):
+def test_extract_reads_and_stores(fake_models, aws):
     assert call("/extract", {"image": IMAGE}) == (200, {"concerts": POSTER})
-    assert fake_models == [b"jpeg bytes"]
+    table, s3 = aws
+    (item,) = table.items.values()
+    assert s3.keys == [f"posters/{item['id']}.jpg"] and item["expires"] - item["created"] == 14 * 86400
+
+
+def test_repeat_poster_costs_no_model_calls(fake_models):
+    first = call("/extract", {"image": IMAGE})[1]["concerts"]
+    checked = call("/check", {"image": IMAGE, "concerts": first})[1]["concerts"]
+    assert call("/extract", {"image": IMAGE}) == (200, {"concerts": POSTER, "cached": True})
+    assert call("/check", {"image": IMAGE, "concerts": first}) == (200, {"concerts": checked, "cached": True})
+    assert fake_models == {"read": 1, "check": 1}
+
+
+def test_check_reruns_when_entries_differ(fake_models):
+    call("/extract", {"image": IMAGE})
+    call("/check", {"image": IMAGE, "concerts": POSTER})
+    call("/check", {"image": IMAGE, "concerts": [{**POSTER[0], "artist": "edited"}]})
+    assert fake_models["check"] == 2
+
+
+def test_expired_cache_is_ignored(fake_models, aws):
+    call("/extract", {"image": IMAGE})
+    for item in aws[0].items.values():
+        item["expires"] = 0
+    call("/extract", {"image": IMAGE})
+    assert fake_models["read"] == 2
+
+
+def test_broken_cache_still_reads(fake_models, monkeypatch):
+    def down():
+        raise RuntimeError("dynamodb down")
+    monkeypatch.setattr(app, "_table", down)
+    assert call("/extract", {"image": IMAGE}) == (200, {"concerts": POSTER})
+    assert call("/check", {"image": IMAGE, "concerts": POSTER})[0] == 200
 
 
 def test_storage_failure_keeps_the_reading(fake_models, monkeypatch):
     def broken(*_):
         raise RuntimeError("s3 down")
-    monkeypatch.setattr(app, "_store", broken)
+    monkeypatch.setattr(app, "_s3", broken)
     assert call("/extract", {"image": IMAGE}) == (200, {"concerts": POSTER})
 
 

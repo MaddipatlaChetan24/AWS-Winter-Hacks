@@ -31,6 +31,8 @@ app.read_prefs = lambda text: {"ragas": ["Todi"], "max_per_day": 3, "meal_from":
 app.check_poster = lambda image, found: found
 app.explain_plan = lambda schedule: f"FAKE EXPLAINER: {len(schedule)} concerts."
 app._store = lambda *a: None
+app._cached = lambda image: None  # never touch real AWS
+app._store_check = lambda *a: None
 
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=str(ROOT / "frontend"), **k)
