@@ -1,73 +1,225 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Margazhi Planner</title><link rel="icon" href="data:,">
+<title>Margazhi Planner</title>
+<meta name="description" content="Upload Chennai sabha schedule posters and get a clash-free Margazhi concert plan.">
+<meta name="theme-color" content="#5e0f1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e0f1c'/%3E%3Cpath d='M16 5c4 4 4 9 0 11c-4-2-4-7 0-11zM16 27c-4-4-4-9 0-11c4 2 4 7 0 11zM5 16c4-4 9-4 11 0c-2 4-7 4-11 0zM27 16c-4 4-9 4-11 0c2-4 7-4 11 0z' fill='none' stroke='%23e8b64c' stroke-width='1.6'/%3E%3C/svg%3E">
 <style>
-:root{--red:#8a1c2b;--ink:#2b1d14;--muted:#7a6a5c;--line:#e6d8c8;--bg:#fffaf2;--gold:#d08700;--ok:#2f6b3a}
-*{box-sizing:border-box}
-body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:auto;padding:16px;background:var(--bg);color:var(--ink)}
-h1{color:var(--red);margin:0;font-size:30px}h2{margin:28px 0 8px;font-size:20px}h3{margin:20px 0 6px;font-size:17px}
-.lead{margin:2px 0 16px;color:var(--muted)}
-.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;margin-right:6px}
-input,button,select,textarea{font:inherit;padding:8px;border:1px solid #c9b8a6;border-radius:6px;background:#fff;color:inherit}
-input,select,textarea{width:100%}textarea{min-height:64px;resize:vertical}
-button,a.button{background:var(--red);color:#fff;border-color:var(--red);cursor:pointer;text-decoration:none;display:inline-block;padding:8px 12px;border-radius:6px}
-button.ghost{background:#fff;color:var(--red)}button:disabled{opacity:.5;cursor:wait}button.small{padding:4px 8px;font-size:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{margin:4px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.grid label{font-size:14px;color:var(--muted)}
-.grid label input,.grid label select{margin-top:2px;color:var(--ink)}.full{grid-column:1/-1}
-.drop{display:block;border:2px dashed #c9b8a6;border-radius:10px;padding:18px;text-align:center;background:#fff;cursor:pointer}
-.drop.over{border-color:var(--red);background:#fff3f3}.drop input{display:none}
-.poster{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
-.poster img{width:48px;height:48px;object-fit:cover;border-radius:4px;background:#eee}.poster .name{flex:1;min-width:0;overflow-wrap:anywhere}
-.chip{font-size:13px;padding:2px 8px;border-radius:12px;background:#f1e8dc;white-space:nowrap}.chip.ok{background:#e3f1e5;color:var(--ok)}
-.chip.bad{background:#fde5e5;color:#a11}.chip.busy{background:#fff1d6}
-.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}.warn{border-left:4px solid var(--gold)}
-.card .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:8px 0}
-.card .fields label{font-size:13px;color:var(--muted)}.card details img{max-width:100%;margin-top:6px;border:1px solid var(--line)}
-.pinned{border-left:4px solid var(--red)}.time{font-weight:700}.why{color:#5b4a3c;font-size:14px}
-.gap{color:var(--muted);font-size:14px;margin:0 14px;padding-left:10px;border-left:2px dotted #c9b8a6}
-.timeline{position:relative;height:30px;background:#f4ebe0;border-radius:6px;margin:6px 0 10px;overflow:hidden}
-.timeline span{position:absolute;top:3px;bottom:3px;background:var(--red);border-radius:4px;color:#fff;font-size:11px;padding:2px 4px;overflow:hidden;white-space:nowrap}
-.timeline span.travel{background:repeating-linear-gradient(45deg,#c9b8a6 0 4px,transparent 4px 8px)}
-.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-8px}
-#status{min-height:1.5em;font-weight:600}small,.muted{color:var(--muted)}
-details summary{cursor:pointer;color:var(--red)}
-@media (max-width:480px){.grid{grid-template-columns:1fr}h1{font-size:26px}}
+:root{
+  --maroon:#5e0f1c;--red:#8a1c2b;--red-2:#a3283a;--gold:#e8b64c;--gold-2:#c8922a;--gold-soft:#f7e6bd;
+  --ink:#2b1d14;--muted:#76665a;--line:#eadcc8;--paper:#fffaf1;--card:#fff;--amber:#d08700;--ok:#2f6b3a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --tamil:"Tamil Sangam MN","Noto Serif Tamil","Latha",serif;
+  --shadow:0 1px 2px rgba(60,20,10,.06),0 8px 24px -8px rgba(60,20,10,.18);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+  background:var(--paper) radial-gradient(circle,#e9dcc6 1.1px,transparent 1.3px) 0 0/22px 22px}
+h1,h2,h3,.serif{font-family:var(--serif)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff7ea;
+  background:radial-gradient(120% 90% at 85% 20%,#8a1c2b 0,#5e0f1c 55%,#3d0912 100%)}
+.hero-in{max-width:1040px;margin:auto;padding:56px 24px 72px;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center}
+.eyebrow{margin:0;text-transform:uppercase;letter-spacing:.18em;font-size:12.5px;color:var(--gold)}
+.hero h1{margin:10px 0 6px;font-size:clamp(40px,7vw,68px);line-height:1.02;font-weight:700;letter-spacing:-.01em}
+.hero h1 .ta{display:block;font-family:var(--tamil);font-size:.5em;color:var(--gold);font-weight:400;margin-top:8px;letter-spacing:0}
+.hero .lead{font-size:18px;max-width:34em;color:#f4e2cf;margin:14px 0 24px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.flow{display:flex;flex-wrap:wrap;gap:6px 0;margin:28px 0 0;padding:0;list-style:none;font-size:13.5px;color:#f4e2cf}
+.flow li{display:flex;align-items:center}.flow li b{color:var(--gold);font-weight:600;margin-right:5px}
+.flow li+li::before{content:"";width:22px;height:1px;background:rgba(232,182,76,.6);margin:0 10px}
+#kolam{width:100%;max-width:380px;justify-self:center;overflow:visible;filter:drop-shadow(0 0 18px rgba(232,182,76,.25))}
+#kolam .dot{fill:var(--gold);opacity:0;animation:fade .5s ease forwards}
+#kolam .line{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:draw 2.2s cubic-bezier(.6,.1,.3,1) forwards}
+#kolam .slow{animation:spin 90s linear infinite;transform-origin:center}
+.zari{height:18px;background:
+  linear-gradient(135deg,var(--gold) 25%,transparent 25%) -9px 0/18px 18px,
+  linear-gradient(225deg,var(--gold) 25%,transparent 25%) -9px 0/18px 18px,
+  linear-gradient(var(--maroon),var(--maroon));border-bottom:3px solid var(--gold)}
+
+/* ---------- layout ---------- */
+main{max-width:860px;margin:-36px auto 0;padding:0 16px 40px;position:relative}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 26px 22px;margin:0 0 22px;box-shadow:var(--shadow)}
+.panel>h2{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:25px}
+.panel>.sub{margin:0 0 18px;color:var(--muted)}
+.step{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 17px var(--serif);
+  color:var(--maroon);background:radial-gradient(circle at 35% 30%,#fff3cf,var(--gold) 60%,var(--gold-2));box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold)}
+
+/* ---------- controls ---------- */
+input,button,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d9c7b1;border-radius:10px;background:#fffdf8;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(138,28,43,.15)}
+textarea{min-height:76px;resize:vertical}
+button,a.button{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:1px solid var(--red);
+  background:linear-gradient(180deg,var(--red-2),var(--red));color:#fff;font-weight:600;cursor:pointer;text-decoration:none;
+  transition:transform .12s,box-shadow .15s,background .15s;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+button:hover,a.button:hover{transform:translateY(-1px);box-shadow:0 6px 16px -6px rgba(138,28,43,.6)}
+button:active{transform:translateY(0)}button:disabled{opacity:.55;cursor:progress;transform:none}
+button.ghost,a.button.ghost{background:#fff;color:var(--red)}
+button.small{padding:5px 11px;font-size:13.5px;font-weight:600}
+.hero button.gold,.hero a.gold{background:linear-gradient(180deg,#f3cb6c,var(--gold));border-color:var(--gold);color:var(--maroon)}
+.hero .line,.hero .line:hover{background:transparent;border-color:rgba(255,247,234,.55);color:#fff7ea}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{margin:4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:14px}
+.grid label{font-size:13.5px;color:var(--muted);font-weight:500}.grid label input,.grid label select{margin-top:4px;color:var(--ink)}
+.full{grid-column:1/-1}small,.muted{color:var(--muted)}
+details summary{cursor:pointer;color:var(--red);font-weight:600;margin-top:14px}
+
+/* ---------- step 1 ---------- */
+.drop{display:block;border:2px dashed #d6bf9f;border-radius:16px;padding:30px 18px;text-align:center;cursor:pointer;
+  background:linear-gradient(180deg,#fffdf8,#fff6e6);transition:border-color .2s,background .2s,transform .2s}
+.drop:hover,.drop.over{border-color:var(--red);background:#fff1ee;transform:scale(1.01)}
+.drop input{display:none}.drop .icon{width:46px;height:46px;margin:0 auto 8px;display:block;color:var(--red)}
+.drop strong{font:700 19px var(--serif);color:var(--maroon)}
+.poster{display:flex;gap:12px;align-items:center;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;animation:rise .35s both}
+.poster img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--gold-soft);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.poster .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:#f1e8dc;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.ok{background:#e3f1e5;color:var(--ok)}.chip.ok::before{content:"✓";font-weight:700}
+.chip.bad{background:#fde5e5;color:#a11;white-space:normal}
+.chip.busy{background:#fff1d6;color:#7a4b00}.chip.busy::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse 1s ease-in-out infinite}
+
+/* ---------- step 2 ---------- */
+.ask{position:relative;border-radius:14px;padding:16px;background:linear-gradient(#fffdf8,#fffdf8) padding-box,
+  linear-gradient(120deg,var(--gold),var(--red),var(--gold)) border-box;border:1.5px solid transparent}
+.ask label{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--maroon);margin-bottom:8px}
+.ask textarea{background:#fff}.spark{color:var(--gold-2);font-size:18px}
+#pairs label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+
+/* ---------- status ---------- */
+#status{min-height:0;margin:12px 0 0;font-weight:600;color:var(--maroon)}
+#status:not(:empty){padding:10px 14px;border-radius:12px;background:var(--gold-soft);display:flex;gap:10px;align-items:center;animation:rise .25s both}
+#status.busy::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--gold);border-top-color:var(--red);animation:spin .8s linear infinite}
+
+/* ---------- review ---------- */
+#review h3{color:#7a4b00;margin:22px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;animation:rise .4s both}
+.warn{border-left:5px solid var(--amber);background:#fffaf0}
+.card .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.card .fields label{font-size:12.5px;color:var(--muted);text-transform:capitalize}
+.card details img{max-width:100%;margin-top:8px;border-radius:8px;border:1px solid var(--line)}
+
+/* ---------- plan ---------- */
+.empty{text-align:center;color:var(--muted);padding:26px 10px 8px}
+.empty b{display:block;font:700 19px var(--serif);color:var(--maroon)}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px}
+.stat{background:linear-gradient(180deg,#fffaf0,#fff3dc);border:1px solid #f0dcb4;border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:700 28px/1.1 var(--serif);color:var(--maroon)}.stat span{font-size:12.5px;color:var(--muted)}
+#plan>h3{display:flex;align-items:baseline;gap:10px;margin:30px 0 8px;font-size:21px;color:var(--maroon)}
+#plan>h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.timeline{position:relative;height:34px;background:repeating-linear-gradient(90deg,#f3e8d6 0 1px,transparent 1px 12.5%),#faf2e4;border-radius:10px;margin:4px 0 2px;overflow:hidden;border:1px solid var(--line)}
+.timeline span{position:absolute;top:4px;bottom:4px;border-radius:7px;color:#fff;font-size:11.5px;font-weight:600;padding:5px 7px;overflow:hidden;white-space:nowrap;
+  background:linear-gradient(180deg,var(--red-2),var(--maroon));box-shadow:0 1px 3px rgba(0,0,0,.2);animation:grow .6s cubic-bezier(.3,.7,.2,1) both;transform-origin:left}
+.timeline span.travel{background:repeating-linear-gradient(45deg,#d8c3a5 0 4px,transparent 4px 9px);box-shadow:none}
+.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+
+/* concert ticket: perforated stub with the time */
+#plan>.card{display:grid;grid-template-columns:104px 1fr;column-gap:18px;padding:0;overflow:visible;position:relative;box-shadow:var(--shadow);border-radius:14px}
+#plan>.card>*{grid-column:2;padding-right:16px}
+#plan>.card>.time{grid-column:1;grid-row:1/span 8;padding:16px 8px;border-radius:14px 0 0 14px;color:#fff;text-align:center;
+  background:linear-gradient(160deg,var(--red-2),var(--maroon));display:flex;flex-direction:column;justify-content:center;border-right:2px dashed rgba(255,255,255,.55)}
+#plan>.card>.time .s{font:700 26px/1 var(--serif)}#plan>.card>.time .e{font-size:13px;opacity:.85;margin-top:6px}
+#plan>.card>.time .a{font-size:11px;margin-top:6px;color:var(--gold-soft)}
+#plan>.card::before,#plan>.card::after{content:"";position:absolute;left:96px;width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid var(--line)}
+#plan>.card::before{top:-9px}#plan>.card::after{bottom:-9px}
+#plan>.card>.artist{font:700 20px/1.25 var(--serif);margin-top:14px}
+#plan>.card>.venue{color:var(--muted);font-size:14.5px}#plan>.card>.venue::before{content:"⌖ ";color:var(--red)}
+#plan>.card>.ragas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.raga{font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:#6b4a0e}
+#plan>.card>.why{margin-top:8px}
+#plan>.card>.row{margin:6px 0 10px}
+#plan>.card.pinned>.time{background:linear-gradient(160deg,#f3cb6c,var(--gold-2));color:var(--maroon);border-right-color:rgba(94,15,28,.35)}
+#plan>.card.pinned>.time .a{color:var(--maroon)}
+#plan>.card.pinned{box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+.why{color:#5b4a3c;font-size:14px}.why::before{content:"✦ ";color:var(--gold-2)}
+.gap{position:relative;margin:2px 0 2px 51px;padding:6px 0 6px 18px;border-left:2px dotted #c9b19a;color:var(--muted);font-size:13.5px}
+#plan details{margin-top:24px;border-top:1px solid var(--line);padding-top:4px}
+#plan details .card{padding:10px 14px;background:#fdfaf5;box-shadow:none}
+#plan details .card .why::before{content:"✕ ";color:#b5534a}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 34px}
+footer b{color:var(--maroon)}
+
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:.9}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.3;transform:scale(.7)}}
+@media (max-width:760px){
+  .hero-in{grid-template-columns:1fr;padding:34px 20px 64px}
+  #kolam{position:absolute;right:-90px;top:-40px;width:300px;opacity:.35}
+  .panel{padding:20px 16px 18px;border-radius:16px}.grid{grid-template-columns:1fr}
+  .summary{gap:6px}.stat{padding:8px 4px}.stat b{font-size:22px}
+  #plan>.card{grid-template-columns:84px 1fr;column-gap:14px}#plan>.card::before,#plan>.card::after{left:76px}
+  #plan>.card>.time .s{font-size:22px}.gap{margin-left:41px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+  #kolam .line{stroke-dashoffset:0}#kolam .dot{opacity:.9}}
 </style>
 
-<h1>Margazhi Planner</h1>
-<p class="lead">Upload sabha schedule posters. Get a clash-free concert plan you can actually attend.</p>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <p class="eyebrow">Chennai · the December music season</p>
+      <h1>Margazhi Planner<span class="ta" lang="ta">மார்கழி இசை விழா</span></h1>
+      <p class="lead">Snap the sabha schedule posters. AI agents read them, you check anything they were unsure of, and you get a clash-free concert plan with time to travel between halls.</p>
+      <div class="cta-row">
+        <button class="gold" id="sample">▶ Try a sample poster</button>
+        <a class="button line" href="#add">Use my own posters</a>
+      </div>
+      <ol class="flow" aria-label="How it works">
+        <li><b>1</b>Reader agent</li><li><b>2</b>Checker agent</li><li><b>3</b>You confirm</li><li><b>4</b>Planner</li>
+      </ol>
+    </div>
+    <svg id="kolam" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+  </div>
+  <div class="zari"></div>
+</header>
 
-<h2><span class="step">1</span>Add schedule posters</h2>
-<label class="drop" id="drop">
-  <strong>Choose poster photos</strong> or drop them here
-  <input type="file" id="files" accept="image/*" multiple>
-  <br><small>English and Tamil. Posters are stored on AWS for up to 14 days; don't upload private documents.</small>
-</label>
-<div class="row"><button class="ghost" id="sample">Try a sample poster</button></div>
-<div id="posters"></div>
+<main>
+<section class="panel" id="add">
+  <h2><span class="step">1</span>Add schedule posters</h2>
+  <p class="sub">Photos or screenshots, in English or Tamil. Add as many sabhas as you like.</p>
+  <label class="drop" id="drop">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+    <strong>Choose poster photos</strong> <span class="muted">or drop them here</span>
+    <input type="file" id="files" accept="image/*" multiple>
+    <br><small>Posters are stored on AWS for up to 14 days. Don't upload private documents.</small>
+  </label>
+  <div id="posters"></div>
+</section>
 
-<h2><span class="step">2</span>Tell us what you like</h2>
-<label for="wish" class="muted">Describe it in your own words (optional)</label>
-<textarea id="wish" maxlength="500" placeholder="e.g. I love Todi and Kalyani, free after 4 pm, at most 2 concerts a day, lunch 1 to 2"></textarea>
-<div class="row"><button class="ghost" id="fill">Fill in the settings for me</button></div>
-<div class="grid">
-  <label class="full">Favourite artists (comma separated)<input id="artists"></label>
-  <label class="full">Favourite ragas (comma separated)<input id="ragas"></label>
-  <label>Free from<input type="time" id="from" value="09:00"></label>
-  <label>Until<input type="time" id="to" value="21:30"></label>
-  <label>Minutes between venues<input type="number" id="travel" value="30" min="0" max="240"></label>
-  <label>Concerts a day<select id="max"><option value="">No limit</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-  <label>Meal break from (optional)<input type="time" id="meal_from"></label>
-  <label>Meal break until<input type="time" id="meal_to"></label>
-</div>
-<details id="pairs-box" hidden><summary>Travel time between specific venues</summary><div id="pairs"></div></details>
+<section class="panel">
+  <h2><span class="step">2</span>Tell us what you like</h2>
+  <p class="sub">Everything is optional. Favourites get priority; the plan never double-books you.</p>
+  <div class="ask">
+    <label for="wish"><span class="spark" aria-hidden="true">✦</span>Say it in your own words</label>
+    <textarea id="wish" maxlength="500" placeholder="e.g. I love Todi and Kalyani, free after 4 pm, at most 2 concerts a day, lunch 1 to 2"></textarea>
+    <div class="row"><button class="ghost" id="fill">✦ Fill in the settings for me</button></div>
+  </div>
+  <div class="grid">
+    <label class="full">Favourite artists (comma separated)<input id="artists" placeholder="e.g. Sanjay Subrahmanyan, Bombay Jayashri"></label>
+    <label class="full">Favourite ragas (comma separated)<input id="ragas" placeholder="e.g. Todi, Kalyani"></label>
+    <label>Free from<input type="time" id="from" value="09:00"></label>
+    <label>Until<input type="time" id="to" value="21:30"></label>
+    <label>Minutes between venues<input type="number" id="travel" value="30" min="0" max="240"></label>
+    <label>Concerts a day<select id="max"><option value="">No limit</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>Meal break from (optional)<input type="time" id="meal_from"></label>
+    <label>Meal break until<input type="time" id="meal_to"></label>
+  </div>
+  <details id="pairs-box" hidden><summary>Travel time between specific venues</summary><div id="pairs"></div></details>
+</section>
 
-<h2><span class="step">3</span>Your plan</h2>
-<div class="row"><button id="go">Make my plan</button><button class="ghost" id="reset">Start over</button></div>
-<p id="status" role="status" aria-live="polite"></p>
-<div id="review"></div><div id="plan"></div>
+<section class="panel">
+  <h2><span class="step">3</span>Your plan</h2>
+  <p class="sub">Pin must-sees, mark cancellations, and take it with you.</p>
+  <div class="row"><button id="go">Make my plan</button><button class="ghost" id="reset">Start over</button></div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="review"></div><div id="plan"><div class="empty"><b>Your plan appears here</b>Add a poster above, or try the sample.</div></div>
+</section>
+</main>
+<footer>Built for <b>AWS Winter Hacks 2026</b> · Amazon Bedrock · Strands Agents · AWS Lambda · Posters and readings expire from AWS after 14 days</footer>
 
 <script>
 const API = "PASTE_API_URL_HERE";
@@ -104,10 +256,10 @@ async function shrink(file) {
   return c.toDataURL("image/jpeg", .85).split(",")[1];
 }
 async function run(task, label = "Working...") {
-  busy++; $("go").disabled = true; $("status").textContent = label;
+  busy++; $("go").disabled = true; $("status").textContent = label; $("status").classList.add("busy");
   try { $("status").textContent = (await task()) || ""; }
   catch (e) { $("status").textContent = "Something went wrong: " + e.message; }
-  finally { if (--busy === 0) $("go").disabled = false; save(); }
+  finally { if (--busy === 0) { $("go").disabled = false; $("status").classList.remove("busy"); } save(); }
 }
 
 /* ---------- saved in this browser (no images) ---------- */
@@ -276,9 +428,12 @@ function drawReview(items) {
 }
 function drawPlan(out) {
   const plan = $("plan"); plan.replaceChildren();
-  if (!concerts.length) return;
-  if (!out.schedule.length) { el("p", "No concerts fit your free hours yet.", plan, "muted"); }
-  else {
+  if (!concerts.length) return emptyPlan();
+  if (!out.schedule.length) {
+    const box = el("div", "", plan, "empty");
+    el("b", "Nothing fits yet", box);
+    box.append(out.needs_review.length ? "Check the entries above first." : "Try wider free hours or fewer limits.");
+  } else {
     const bar = el("div", "", plan, "row");
     const why = el("button", "Explain this plan", bar, "ghost");
     why.onclick = () => run(async () => {
@@ -290,8 +445,15 @@ function drawPlan(out) {
     const cal = el("a", "Add to calendar", bar, "button"); cal.href = icsUrl; cal.download = "margazhi-plan.ics";
     const wa = el("a", "Share on WhatsApp", bar, "button"); wa.target = "_blank"; wa.rel = "noopener";
     wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText(out.schedule));
-    el("div", "", plan).id = "explained";
+    let shown = 0;
     const days = [...new Set(out.schedule.map(c => c.date))];
+    const halls = new Set(out.schedule.map(c => (c.venue || "").toLowerCase().trim()));
+    const stats = el("div", "", plan, "summary");
+    for (const [n, label] of [[out.schedule.length, "concerts"], [days.length, days.length === 1 ? "day" : "days"],
+                              [halls.size, halls.size === 1 ? "hall" : "halls"], [out.dropped.length, "left out"]]) {
+      const tile = el("div", "", stats, "stat"); el("b", String(n), tile); el("span", label, tile);
+    }
+    el("div", "", plan).id = "explained";
     for (const day of days) {
       const items = out.schedule.filter(c => c.date === day);
       el("h3", `${dayName(day)} · ${items.length} concert${items.length > 1 ? "s" : ""}`, plan);
@@ -301,9 +463,16 @@ function drawPlan(out) {
           el("div", `${c.gap_before_min} min gap${c.venue_change ? ", then go to " + c.venue : ", same hall"}`, plan, "gap");
         const isPinned = c.ids.some(i => pinned.includes(i));
         const box = el("div", "", plan, "card" + (isPinned ? " pinned" : ""));
-        el("div", `${c.start}–${c.end}${c.assumed_end ? " (end assumed)" : ""}`, box, "time");
-        el("div", `${c.artist}, ${c.venue}`, box);
-        if (c.ragas && c.ragas.length) el("div", "Ragas: " + c.ragas.join(", "), box, "muted");
+        box.style.animationDelay = (shown++ * 60) + "ms";
+        const stub = el("div", "", box, "time");
+        el("span", c.start, stub, "s"); el("span", "to " + c.end, stub, "e");
+        el("span", isPinned ? "★ must-see" : c.assumed_end ? "end assumed" : "", stub, "a");
+        el("div", c.artist, box, "artist");
+        el("div", c.venue, box, "venue");
+        if (c.ragas && c.ragas.length) {
+          const tags = el("div", "", box, "ragas");
+          for (const r of c.ragas) el("span", r, tags, "raga");
+        }
         el("div", "Why: " + c.why.join("; "), box, "why");
         const row = el("div", "", box, "row");
         el("button", isPinned ? "★ Pinned" : "☆ Must-see", row, "small ghost").onclick = () => togglePin(c.ids);
@@ -326,9 +495,14 @@ function drawPlan(out) {
     }
   }
 }
+function emptyPlan() {
+  const box = el("div", "", null, "empty");
+  el("b", "Your plan appears here", box); box.append("Add a poster above, or try the sample.");
+  $("plan").replaceChildren(box);
+}
 async function replan() {
   drawPairs();
-  if (!concerts.length) { $("review").replaceChildren(); $("plan").replaceChildren(); return; }
+  if (!concerts.length) { $("review").replaceChildren(); emptyPlan(); return; }
   const out = await post("/plan", {concerts, prefs: prefs()});
   drawReview(out.needs_review);
   drawPlan(out);
@@ -345,6 +519,7 @@ drop.ondrop = e => {
   if (files.length) run(() => addFiles(files), "Reading posters...");
 };
 $("sample").onclick = () => run(async () => {
+  $("add").scrollIntoView({behavior: "smooth"});
   const blob = await (await fetch("sample-poster.jpg")).blob();
   await addFiles([new File([blob], "Sample poster (fictional)", {type: "image/jpeg"})]);
 }, "Reading the sample poster...");
@@ -354,6 +529,25 @@ $("reset").onclick = () => {
   localStorage.removeItem(STORE); location.reload();
 };
 for (const f of FIELDS) $(f).addEventListener("change", save);
+/* ---------- kolam: drawn once, like the morning kolam at a Margazhi doorstep ---------- */
+(function kolam() {
+  const svg = $("kolam"), NS = "http://www.w3.org/2000/svg";
+  const add = (tag, attrs, parent = svg) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.append(e); return e;
+  };
+  const spin = add("g", {class: "slow"});
+  for (let x = -80; x <= 80; x += 20) for (let y = -80; y <= 80; y += 20)
+    if (Math.abs(x) + Math.abs(y) <= 80 && (x || y)) add("circle", {cx: x, cy: y, r: 1.8, class: "dot", style: `animation-delay:${(Math.abs(x) + Math.abs(y)) / 80}s`}, spin);
+  const petal = (d, n, offset, delay, parent) => { for (let i = 0; i < n; i++)
+    add("path", {d, pathLength: 100, class: "line", transform: `rotate(${i * 360 / n + offset})`, style: `animation-delay:${delay + i * .08}s`}, parent); };
+  petal("M0 -24 C 16 -40, 14 -66, 0 -82 C -14 -66, -16 -40, 0 -24", 8, 0, .6, svg);
+  petal("M0 -20 C 9 -30, 9 -44, 0 -52 C -9 -44, -9 -30, 0 -20", 8, 22.5, 1.2, svg);
+  add("circle", {r: 16, pathLength: 100, class: "line", style: "animation-delay:.3s"});
+  add("circle", {r: 5, pathLength: 100, class: "line", style: "animation-delay:.2s"});
+  add("circle", {r: 92, pathLength: 100, class: "line", style: "animation-delay:1.6s;stroke-dasharray:1 3"}, spin);
+})();
 restore(); drawPosters();
 if (concerts.length) run(replan, "Restoring your plan...");
 </script>
