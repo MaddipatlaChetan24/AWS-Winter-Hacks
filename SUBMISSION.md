@@ -13,7 +13,8 @@ can reach each day: free hours, travel time between venues, concerts per day, a 
 and must-see pins, with a 2-hour length when no end is printed. Each concert shows why it
 was picked, and every concert left out shows what removed it; these reasons come from the
 planner code, not the model. An explainer agent summarises the plan, which downloads as an
-.ics calendar file or shares to WhatsApp. If one poster fails, the others carry on and it
+.ics calendar file, shares to WhatsApp or prints. The page installs to a phone's home
+screen, opens the saved plan offline, and has midnight and light themes. If one poster fails, the others carry on and it
 can be retried.
 
 ## Where AWS fits
@@ -28,7 +29,7 @@ models) for code review, code, tests and documentation edits. Add any others.
 ## Tested so far
 - 49 Python tests (planner, including a brute-force check on 300 random days; parsing;
   API handler; calendar export).
-- 20 browser checks of the full page in headless Chrome, with the model calls replaced
+- 31 browser checks of the full page in headless Chrome, with the model calls replaced
   by fixed answers.
 - Still to do: real posters on Amazon Bedrock. Fill in: number of posters, languages,
   mistakes found, response times.

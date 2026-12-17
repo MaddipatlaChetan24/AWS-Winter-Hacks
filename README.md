@@ -26,10 +26,15 @@ Agents use Strands Agents, AWS's open-source SDK.
   every other concert with the clash or rule that removed it. These reasons come from
   the planner code, not the model. Pin any concert as a must-see and the plan rebuilds
   around it; mark one cancelled and it replans.
-- **Take it with you:** download an .ics calendar file (Chennai time, UTC+5:30) or share
-  the plan on WhatsApp.
-- Your posters' concerts and settings are kept in this browser, so a reload loses nothing
-  (poster images are not kept).
+- **Two views:** concert tickets per day with a timeline, or a week-at-a-glance grid that
+  also shows the left-out concerts; tap any block for the reason.
+- **Take it with you:** download an .ics calendar file (Chennai time, UTC+5:30), share the
+  plan on WhatsApp, or print it / save it as a PDF (a clean, ink-friendly page).
+- **Installable:** add it to your home screen. Your concerts, settings and last plan are kept
+  in this browser, so a reload loses nothing and the saved plan opens offline (poster images
+  are not kept; making a new plan needs the internet).
+- **Midnight and light themes;** the choice is remembered. Animations stop for people who
+  ask their device for reduced motion.
 
 ## Run
     pip install -r requirements-dev.txt
@@ -39,7 +44,7 @@ Agents use Strands Agents, AWS's open-source SDK.
 Answer **y** to each "has no authentication" question. Paste the `ApiUrl` output into `API`
 in `frontend/index.html`, then:
 
-    cd frontend && zip ../site.zip index.html sample-poster.jpg
+    cd frontend && zip -r ../site.zip .
 
 Upload `site.zip` in Amplify ("deploy without Git").
 
@@ -65,8 +70,9 @@ the rest should stay within free allowances at hackathon scale.
 ## Testing status
 - 49 Python tests: planner (including a check against brute force on 300 random days),
   poster and settings parsing, API handler, calendar file.
-- 20 browser checks in headless Chrome, run against the real handler and planner with
-  the model calls replaced by fixed answers (tests/ui).
+- 31 browser checks in headless Chrome, run against the real handler and planner with
+  the model calls replaced by fixed answers (tests/ui): posters, retry, review, plan,
+  pins, themes, week view, print layout, installable app and offline reload.
 - Not yet tested: real Amazon Bedrock calls, real posters, response times, Amplify hosting.
 
 ## Limits
