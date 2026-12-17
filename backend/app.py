@@ -6,6 +6,7 @@ import traceback
 import uuid
 
 from agents import check_poster, explain_plan, read_poster
+from calendar_ics import to_ics
 from planner import clean, plan
 
 
@@ -53,7 +54,9 @@ def handler(event, _context):
             facts, _ = clean(body["schedule"][:40])
             keys = ("artist", "venue", "date", "start", "end", "assumed_end", "ragas")
             return _reply(200, {"text": explain_plan([{k: c[k] for k in keys} for c in facts])})
-        return _reply(200, plan(body["concerts"], body.get("prefs", {})))
+        result = plan(body["concerts"], body.get("prefs", {}))
+        result["ics"] = to_ics(result["schedule"])
+        return _reply(200, result)
     except (KeyError, ValueError, TypeError, AttributeError) as err:
         return _reply(400, {"error": str(err)})
     except Exception:  # Bedrock throttling, timeouts, access errors: logged to CloudWatch

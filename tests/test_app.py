@@ -76,3 +76,8 @@ def test_bad_requests_are_400(fake_models):
     assert call("/plan", {"concerts": POSTER, "prefs": {"from": "noon"}})[0] == 400
     out = app.handler({"rawPath": "/plan", "body": "{not json"}, None)
     assert out["statusCode"] == 400
+
+
+def test_plan_includes_calendar(fake_models):
+    status, out = call("/plan", {"concerts": POSTER, "prefs": {}})
+    assert status == 200 and out["ics"].startswith("BEGIN:VCALENDAR") and "SUMMARY:a" in out["ics"]
