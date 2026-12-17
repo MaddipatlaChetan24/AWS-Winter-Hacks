@@ -5,18 +5,31 @@ This app reads the posters and builds a clash-free concert plan.
 
 ## How it uses AWS
     Page -> API Gateway -> Lambda
-      /extract  Reader agent    -> Bedrock, then S3 + DynamoDB
-      /check    Checker agent   -> Bedrock (can only add doubt)
-      /plan     Planner         -> plain Python, repeatable; also returns an .ics calendar
-      /explain  Explainer agent -> Bedrock
+      /extract  Reader agent      -> Bedrock, then S3 + DynamoDB
+      /check    Checker agent     -> Bedrock (can only add doubt)
+      /prefs    Preferences agent -> Bedrock (plain words to settings; code keeps only valid values)
+      /plan     Planner           -> plain Python, repeatable; also returns an .ics calendar
+      /explain  Explainer agent   -> Bedrock
 
 Agents use Strands Agents, AWS's open-source SDK.
 
-The plan shows, for each concert, why it was picked (favourite artist, favourite raga,
-or simply fits without a clash), the gap before it, and a "Not in your plan" list with
-the reason each other concert was left out. These reasons come from the planner code,
-not from the model. "Add to my calendar" downloads the plan as an .ics file
-(times in Chennai time, UTC+5:30).
+## What it does
+- **Posters:** upload several at once, or drop them on the page. Each poster shows its own
+  status; if one fails, the rest carry on and it gets a Retry button.
+- **Review:** entries the model was unsure about wait for you, next to the poster image,
+  before they can enter a plan. The app does not guess.
+- **Preferences:** favourite artists and ragas, free hours, travel minutes between venues
+  (one number, plus optional numbers for specific venue pairs), concerts per day, and a
+  meal break. Or describe them in words and let the preferences agent fill the form.
+- **Plan:** the best set of concerts you can actually reach, per day, with a timeline.
+  Each concert says why it was picked, and the gap before it. "Not in your plan" lists
+  every other concert with the clash or rule that removed it. These reasons come from
+  the planner code, not the model. Pin any concert as a must-see and the plan rebuilds
+  around it; mark one cancelled and it replans.
+- **Take it with you:** download an .ics calendar file (Chennai time, UTC+5:30) or share
+  the plan on WhatsApp.
+- Your posters' concerts and settings are kept in this browser, so a reload loses nothing
+  (poster images are not kept).
 
 ## Run
     pip install -r requirements-dev.txt
@@ -30,18 +43,25 @@ in `frontend/index.html`, then:
 
 Upload `site.zip` in Amplify ("deploy without Git").
 
+Browser test of the whole page (needs Node and Google Chrome; no AWS):
+
+    cd tests/ui && npm install && cd ../..
+    python tests/ui/fake_api.py . &
+    node tests/ui/flow.mjs "$PWD"
+
 ## Cost safety
 The API has no login, so set an AWS Budget alert before sharing the link.
 After judging, empty the bucket and run `sam delete`.
 
 ## Testing status
-- 25 automated tests: planner, poster-output parsing, API handler, calendar file.
-- The page was clicked through in headless Chrome against the real handler and planner,
-  with the three model calls replaced by fixed answers.
+- 45 Python tests: planner (including a check against brute force on 300 random days),
+  poster and settings parsing, API handler, calendar file.
+- 20 browser checks in headless Chrome, run against the real handler and planner with
+  the model calls replaced by fixed answers (tests/ui).
 - Not yet tested: real Amazon Bedrock calls, real posters, response times, Amplify hosting.
 
 ## Limits
-- Travel time between venues is one number you set, not live traffic.
+- Travel times are numbers you set, not live traffic.
 - Entries the model is unsure about wait for you to confirm them.
 
 ## AI tools used
