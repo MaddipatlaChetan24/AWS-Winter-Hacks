@@ -5,7 +5,7 @@ import time
 import traceback
 import uuid
 
-from agents import check_poster, explain_plan, read_poster
+from agents import check_poster, explain_plan, read_poster, read_prefs
 from calendar_ics import to_ics
 from planner import clean, plan
 
@@ -50,6 +50,8 @@ def handler(event, _context):
         if path == "/check":
             image = base64.b64decode(body["image"])
             return _reply(200, {"concerts": check_poster(image, body["concerts"])})
+        if path == "/prefs":
+            return _reply(200, {"prefs": read_prefs(body["text"])})
         if path == "/explain":
             facts, _ = clean(body["schedule"][:40])
             keys = ("artist", "venue", "date", "start", "end", "assumed_end", "ragas")

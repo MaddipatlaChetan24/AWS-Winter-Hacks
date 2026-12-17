@@ -55,6 +55,9 @@ Resources:
         Explain:
           Type: HttpApi
           Properties: {ApiId: !Ref Api, Path: /explain, Method: POST}
+        Prefs:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /prefs, Method: POST}
         Plan:
           Type: HttpApi
           Properties: {ApiId: !Ref Api, Path: /plan, Method: POST}

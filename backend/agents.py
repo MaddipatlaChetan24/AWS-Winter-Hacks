@@ -3,6 +3,7 @@ import json
 import os
 
 from extract import PROMPT, parse
+from prefs import PROMPT as PREFS_PROMPT, parse_object, safe_prefs
 
 CHECKER = """You verify a transcription of a concert poster against the poster itself.
 You get the image and a JSON array. Return the same array, same order and length.
@@ -55,3 +56,7 @@ def check_poster(image, concerts):
 
 def explain_plan(schedule):
     return _ask(EXPLAINER, json.dumps(schedule, ensure_ascii=False))
+
+
+def read_prefs(text):
+    return safe_prefs(parse_object(_ask(PREFS_PROMPT, str(text)[:500])))

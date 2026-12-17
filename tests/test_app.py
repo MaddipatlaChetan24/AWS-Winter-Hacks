@@ -81,3 +81,9 @@ def test_bad_requests_are_400(fake_models):
 def test_plan_includes_calendar(fake_models):
     status, out = call("/plan", {"concerts": POSTER, "prefs": {}})
     assert status == 200 and out["ics"].startswith("BEGIN:VCALENDAR") and "SUMMARY:a" in out["ics"]
+
+
+def test_prefs_route(fake_models, monkeypatch):
+    monkeypatch.setattr(app, "read_prefs", lambda text: {"ragas": ["Todi"]})
+    assert call("/prefs", {"text": "I love Todi"}) == (200, {"prefs": {"ragas": ["Todi"]}})
+    assert call("/prefs", {})[0] == 400
