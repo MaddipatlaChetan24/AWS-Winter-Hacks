@@ -72,12 +72,53 @@ const after = await texts("#plan > .card > div:nth-child(2)");
 ok("plan survives reload", JSON.stringify(before) === JSON.stringify(after), {before, after});
 ok("settings survive reload", (await page.$eval("#ragas", e => e.value)) === "Todi");
 
+// theme toggle persists
+ok("midnight theme by default", (await page.$eval("html", e => e.dataset.theme)) === "midnight");
+await page.click("#theme");
+await page.reload(); await idle();
+ok("light theme remembered", (await page.$eval("html", e => e.dataset.theme)) === "daylight");
+await page.click("#theme");
+
+// week at a glance
+const nPlan = (await page.$$("#plan > .card")).length, nDropped = (await page.$$("#plan details .card")).length;
+await page.$$eval(".seg button", bs => bs.find(b => b.dataset.view === "week").click());
+const shown = sel => page.$$eval(sel, els => els.filter(e => e.offsetParent !== null).length);
+ok("week view shows every concert", (await shown(".blk")) === nPlan + nDropped, {blk: await shown(".blk"), nPlan, nDropped});
+ok("week view hides tickets", (await shown("#plan > .card")) === 0);
+await page.click(".blk.off");
+ok("left-out block explains itself", (await status()).includes("Left out:"), await status());
+await page.reload(); await idle();
+ok("view choice remembered", (await shown(".week")) === 1);
+
+// print: only the plan, as tickets
+await page.emulateMediaType("print");
+ok("print hides the page chrome", (await shown(".hero")) === 0 && (await shown("#add")) === 0 && (await shown(".week")) === 0);
+ok("print shows every ticket", (await shown("#plan > .card")) === nPlan, await shown("#plan > .card"));
+await page.emulateMediaType("screen");
+await page.$$eval(".seg button", bs => bs.find(b => b.dataset.view === "list").click());
+
+// installable, and the saved plan opens offline
+const manifest = await page.evaluate(async () => (await fetch("manifest.webmanifest")).json());
+const icons = await page.evaluate(async m => Promise.all(m.icons.map(async i => (await fetch(i.src)).status)), manifest);
+ok("manifest and icons load", manifest.display === "standalone" && icons.every(s => s === 200), icons);
+const sw = await page.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(r => !!r.active),
+  new Promise(r => setTimeout(() => r(false), 5000))]));
+ok("service worker active", sw);
+await page.reload(); await idle();  // let the worker control the page and cache it
+const online = await texts("#plan > .card > div:nth-child(2)");
+await page.setOfflineMode(true);
+await page.reload(); await idle();
+ok("saved plan opens offline", JSON.stringify(await texts("#plan > .card > div:nth-child(2)")) === JSON.stringify(online)
+   && (await status()).startsWith("Offline"), {status: await status()});
+await page.setOfflineMode(false);
+
 // start over
 await Promise.all([page.waitForNavigation(), page.click("#reset")]); await idle();
 ok("start over clears", (await page.$$("#plan .card")).length === 0 && (await page.$$(".poster")).length === 0);
 
 console.log(checks.join("\n"));
-const unexpected = errors.filter(e => !e.includes("502"));  // one 502 is the simulated failure
+// one 502 is the simulated failure; failed loads while offline are expected
+const unexpected = errors.filter(e => !e.includes("502") && !e.includes("ERR_INTERNET_DISCONNECTED") && !e.includes("Failed to fetch"));
 console.log("JS ERRORS:", unexpected);
 await browser.close();
 process.exit(checks.some(c => c.startsWith("FAIL")) || unexpected.length ? 1 : 0);
