@@ -2,3 +2,12 @@ __pycache__/
 .aws-sam/
 samconfig.toml
 .pytest_cache/
+.venv/
+# Real posters used for testing: never commit
+test-posters/
+# Build and deploy artifacts, local secrets
+site.zip
+*.zip
+.env
+env.json
+.aws/
