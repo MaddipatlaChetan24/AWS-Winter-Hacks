@@ -11,3 +11,4 @@ site.zip
 .env
 env.json
 .aws/
+node_modules/
