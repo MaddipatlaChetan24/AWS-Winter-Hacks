@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margazhi Planner</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#fffaf2;color:#2b1d14}
+h1{color:#8a1c2b;margin-bottom:0}input,button{font:inherit;padding:8px;margin:4px 0;border:1px solid #c9b8a6;border-radius:6px}
+input{box-sizing:border-box;width:100%}button{background:#8a1c2b;color:#fff;cursor:pointer}
+.card{background:#fff;border:1px solid #e6d8c8;border-radius:8px;padding:12px;margin:8px 0}.warn{border-color:#d08700}
+.card input{width:auto;max-width:100%}small{color:#7a6a5c}
+</style>
+<h1>Margazhi Planner</h1>
+<p>Upload sabha schedules. Get a concert plan you can actually attend.</p>
+<label>Schedule posters <input type="file" id="files" accept="image/*" multiple></label>
+<button id="sample">Try a sample poster</button>
+<p><small>Posters are stored on AWS for up to 14 days. Don't upload private documents.</small></p>
+<input id="artists" placeholder="Favourite artists (comma separated)">
+<input id="ragas" placeholder="Favourite ragas (comma separated)">
+<label>Free from <input type="time" id="from" value="09:00"></label>
+<label>until <input type="time" id="to" value="21:30"></label>
+<label>Minutes between venues <input type="number" id="travel" value="30" min="0"></label>
+<button id="go">Make my plan</button>
+<p id="status" role="status"></p>
+<div id="review"></div><div id="plan"></div>
+<script>
+const API = "PASTE_API_URL_HERE";
+const $ = id => document.getElementById(id);
+let concerts = [], nextId = 0;
+const add = found => concerts.push(...found.map(c => ({...c, id: String(++nextId)})));
+const list = id => $(id).value.split(",").map(s => s.trim()).filter(Boolean);
+
+async function post(path, body) {
+  const r = await fetch(API + path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || data.message || r.statusText);
+  return data;
+}
+async function shrink(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = img.width * k; c.height = img.height * k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .85).split(",")[1];
+}
+function el(tag, text, parent) {
+  const e = document.createElement(tag); e.textContent = text; parent.append(e); return e;
+}
+async function replan() {
+  const out = await post("/plan", {concerts, prefs: {artists: list("artists"), ragas: list("ragas"),
+    from: $("from").value, to: $("to").value, travel_min: Number($("travel").value || 30)}});
+  $("review").replaceChildren(); $("plan").replaceChildren();
+  if (out.needs_review.length) el("h2", "Please check these", $("review"));
+  for (const item of out.needs_review) {
+    const box = el("div", "", $("review")); box.className = "card warn";
+    el("small", item.note ? `${item.reason}: ${item.note}` : item.reason, box); el("br", "", box);
+    const inputs = {};
+    for (const [key, type] of [["artist","text"],["venue","text"],["date","date"],["start","time"],["end","time"]]) {
+      const label = el("label", key + " ", box), i = el("input", "", label);
+      i.type = type; i.value = item[key] || ""; inputs[key] = i;
+    }
+    if (item.assumed_end) inputs.end.value = "";
+    el("button", "Confirm", box).onclick = () => {
+      const c = concerts.find(x => x.id === item.id);
+      if (!c) return;
+      for (const k in inputs) c[k] = inputs[k].value || null;
+      c.confirmed = true; run(replan);
+    };
+    el("button", "Remove", box).onclick = () => { concerts = concerts.filter(x => x.id !== item.id); run(replan); };
+  }
+  el("h2", out.schedule.length ? "Your plan" : "No concerts fit your free hours", $("plan"));
+  if (out.schedule.length) {
+    const why = el("button", "Explain this plan", $("plan"));
+    why.onclick = () => run(async () => {
+      el("p", (await post("/explain", {schedule: out.schedule})).text, $("plan")); why.remove();
+    });
+  }
+  let day = "";
+  for (const c of out.schedule) {
+    if (c.date !== day) {
+      day = c.date;
+      el("h3", new Date(day + "T00:00").toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short"}), $("plan"));
+    }
+    const box = el("div", "", $("plan")); box.className = "card";
+    el("strong", `${c.start}-${c.end}${c.assumed_end ? " (end assumed)" : ""}`, box);
+    el("div", `${c.artist}, ${c.venue}`, box);
+    el("button", "Cancelled? Replan", box).onclick = () => {
+      concerts = concerts.filter(x => !c.ids.includes(x.id));
+      run(replan);
+    };
+  }
+}
+async function run(task) {
+  $("go").disabled = true; $("status").textContent = "Working...";
+  try { await task(); $("status").textContent = ""; }
+  catch (e) { $("status").textContent = "Something went wrong: " + e.message; }
+  $("go").disabled = false;
+}
+async function read(files) {
+  for (const f of files) {
+    const image = await shrink(f);
+    $("status").textContent = "Reader agent is reading " + f.name;
+    let found = (await post("/extract", {image})).concerts;
+    $("status").textContent = "Checker agent is verifying " + f.name;
+    try { found = (await post("/check", {image, concerts: found})).concerts; }
+    catch { found = found.map(c => ({...c, unclear: true, note: "not verified"})); }
+    add(found);
+  }
+  await replan();
+}
+$("files").onchange = () => run(() => read($("files").files));
+$("sample").onclick = () => run(async () => {
+  const blob = await (await fetch("sample-poster.jpg")).blob();
+  await read([new File([blob], "the sample poster", {type: "image/jpeg"})]);
+});
+$("go").onclick = () => run(replan);
+</script>
+</html>

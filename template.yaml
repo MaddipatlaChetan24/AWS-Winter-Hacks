@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  ModelId:
+    Type: String
+    Description: Bedrock vision model or inference profile ID, copied from the Bedrock console
+Resources:
+  Posters:
+    Type: AWS::S3::Bucket
+    Properties:
+      LifecycleConfiguration:
+        Rules:
+          - {Id: expire, Status: Enabled, ExpirationInDays: 14}
+  Concerts:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      PrimaryKey: {Name: id, Type: String}
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [POST]
+        AllowHeaders: [content-type]
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 0.5
+        ThrottlingBurstLimit: 3
+  Planner:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handler
+      Runtime: python3.13
+      Timeout: 29
+      MemorySize: 512
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+          BUCKET: !Ref Posters
+          TABLE: !Ref Concerts
+      Policies:
+        - S3WritePolicy: {BucketName: !Ref Posters}
+        - DynamoDBWritePolicy: {TableName: !Ref Concerts}
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+      Events:
+        Extract:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /extract, Method: POST}
+        Check:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /check, Method: POST}
+        Explain:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /explain, Method: POST}
+        Plan:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /plan, Method: POST}
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
