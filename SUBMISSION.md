@@ -29,7 +29,7 @@ models) for code review, code, tests and documentation edits. Add any others.
 ## Tested so far
 - 49 Python tests (planner, including a brute-force check on 300 random days; parsing;
   API handler; calendar export).
-- 31 browser checks of the full page in headless Chrome, with the model calls replaced
+- 42 browser checks of the full page in headless Chrome, with the model calls replaced
   by fixed answers.
 - Still to do: real posters on Amazon Bedrock. Fill in: number of posters, languages,
   mistakes found, response times.

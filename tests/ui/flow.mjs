@@ -11,6 +11,7 @@ page.on("pageerror", e => errors.push(e.message));
 page.on("console", m => m.type() === "error" && errors.push(m.text()));
 page.on("dialog", d => d.accept());
 await page.setViewport({width: 400, height: 900});
+await page.emulateMediaFeatures([{name: "prefers-reduced-motion", value: "reduce"}]);
 await page.goto("http://127.0.0.1:8765/");
 await page.evaluate(() => { localStorage.clear(); return fetch("/__reset"); });
 await page.reload();
@@ -29,6 +30,7 @@ ok("prefs agent message stays visible", (await status()).startsWith("Preferences
 await page.click("#sample"); await idle();
 ok("sample poster read", (await texts(".poster .chip")).includes("5 concerts found"), await texts(".poster .chip"));
 ok("flagged entry waits for review", (await texts("#review .card strong")).length === 1, await texts("#review .card strong"));
+ok("tracker waits on you", (await texts("#flow .now strong"))[0] === "You confirm", await texts("#flow .now"));
 ok("review shows the poster", (await page.$$("#review details img")).length === 1);
 
 // two more posters, first one fails
@@ -45,6 +47,7 @@ ok("retry succeeds", (await texts(".poster .chip")).filter(c => c.endsWith("foun
 
 // confirm review entry and plan
 await (await page.$$("#review .card button"))[0].click(); await idle();
+ok("tracker finishes", (await page.$$("#flow .done")).length === 4);
 ok("review cleared after confirm", (await page.$$("#review .card")).length === 0);
 const plan = await texts("#plan > .card > div:nth-child(2)");
 ok("plan built", plan.length >= 3, plan);
@@ -71,6 +74,22 @@ await page.reload(); await idle();
 const after = await texts("#plan > .card > div:nth-child(2)");
 ok("plan survives reload", JSON.stringify(before) === JSON.stringify(after), {before, after});
 ok("settings survive reload", (await page.$eval("#ragas", e => e.value)) === "Todi");
+
+// one-tap favourite, then undo it
+await page.$$eval("#tips-artists button", bs => bs.find(b => b.textContent.includes("Sample Artist C")).click()); await idle();
+ok("suggested artist becomes a favourite", (await page.$eval("#artists", e => e.value)) === "Sample Artist C"
+   && (await texts("#plan > .card .why")).some(w => w.includes("favourite artists")));
+await page.$eval("#artists", e => { e.value = ""; }); await page.click("#go"); await idle();
+
+// layout holds at every width
+for (const width of [360, 768, 1024, 1440]) {
+  await page.setViewport({width, height: 900});
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  ok(`no sideways scroll at ${width}px`, over <= 0, over);
+  const names = await page.$$eval(".poster .name", els => els.map(e => Math.round(e.getBoundingClientRect().width)));
+  ok(`poster names readable at ${width}px`, names.length > 0 && names.every(w => w >= 150), names);
+}
+await page.setViewport({width: 400, height: 900});
 
 // theme toggle persists
 ok("midnight theme by default", (await page.$eval("html", e => e.dataset.theme)) === "midnight");

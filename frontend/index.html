@@ -41,20 +41,28 @@ h1,h2,h3{font-family:var(--serif)}
 .hero::before{content:"";position:absolute;inset:-20%;pointer-events:none;
   background:radial-gradient(22% 30% at 30% 30%,rgba(242,195,91,.12),transparent 70%),radial-gradient(18% 26% at 70% 70%,rgba(150,120,255,.14),transparent 70%);
   animation:stage 18s ease-in-out infinite alternate}
-.hero-in{position:relative;max-width:1060px;margin:auto;padding:64px 24px 84px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.hero-in{position:relative;max-width:1240px;margin:auto;padding:56px 28px 80px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
 .eyebrow{margin:0;text-transform:uppercase;letter-spacing:.2em;font-size:12.5px;color:#f2c35b}
-.hero h1{margin:12px 0 6px;font-size:clamp(42px,7.4vw,74px);line-height:1;font-weight:700;letter-spacing:-.015em;
+.hero h1{margin:12px 0 6px;font-size:clamp(42px,6.4vw,76px);line-height:1.04;padding-bottom:.14em;font-weight:700;letter-spacing:-.015em;
   background:linear-gradient(180deg,#fffaf0 30%,#f2d9a6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .lead{font-size:18px;max-width:33em;color:#d9d6ee;margin:16px 0 26px}
+.hero .lead{font-size:18px;max-width:33em;color:#d9d6ee;margin:8px 0 26px}
 .cta-row{display:flex;gap:12px;flex-wrap:wrap}
-.flow{display:flex;flex-wrap:wrap;gap:8px 0;margin:30px 0 0;padding:0;list-style:none;font-size:13.5px;color:#d9d6ee}
-.flow li{display:flex;align-items:center}.flow li b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
-  border:1px solid rgba(242,195,91,.6);color:#f2c35b;font-size:11px;margin-right:6px}
-.flow li+li::before{content:"";width:22px;height:1px;background:rgba(242,195,91,.5);margin:0 10px}
-#kolam{width:100%;max-width:400px;justify-self:center;overflow:visible;filter:drop-shadow(0 0 22px rgba(242,195,91,.45))}
+.stage{position:relative;height:390px}
+.demo-poster{position:absolute;left:4%;top:34px;width:62%;margin:0;padding:8px;background:#fffaf0;border-radius:8px;transform:rotate(-7deg);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.85);overflow:hidden}
+.demo-poster img{display:block;width:100%;border-radius:3px}
+.demo-poster i{position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(180deg,transparent,rgba(242,195,91,.42));
+  border-bottom:2px solid #f2c35b;animation:scan 4.5s ease-in-out infinite}
+.demo-ticket{position:absolute;right:0;width:62%;display:flex;border-radius:12px;background:#1b2254;border:1px solid rgba(242,195,91,.35);
+  box-shadow:0 20px 40px -16px rgba(0,0,0,.9);animation:deal .8s cubic-bezier(.2,.8,.2,1) both}
+.demo-ticket b{flex:none;display:grid;place-items:center;width:76px;font:700 20px var(--serif);color:#1c1405;border-radius:11px 0 0 11px;
+  background:linear-gradient(160deg,#f7d684,#d6982f);border-right:2px dashed rgba(0,0,0,.3)}
+.demo-ticket span{padding:12px 14px;font-size:13px;color:#c9c6e2}.demo-ticket strong{display:block;font:700 17px var(--serif);color:#fff}
+.demo-ticket.t1{top:212px;animation-delay:.7s}.demo-ticket.t2{top:290px;right:-3%;animation-delay:1s}
+#kolam{position:absolute;inset:-14px 0 0 auto;width:96%;height:calc(100% + 28px);overflow:visible;opacity:.6;filter:drop-shadow(0 0 22px rgba(242,195,91,.45))}
 #kolam .dot{fill:#f2c35b;opacity:0;animation:fade .5s ease forwards}
 #kolam .line{fill:none;stroke:#f2c35b;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:draw 2.2s cubic-bezier(.6,.1,.3,1) forwards}
-#kolam .slow{animation:spin 120s linear infinite;transform-origin:center}
+#kolam .slow{animation:spin 120s linear infinite;transform-box:fill-box;transform-origin:center}
 .theme{position:absolute;top:16px;right:16px;z-index:2;padding:7px 13px;font-size:13.5px;border-radius:999px;cursor:pointer;
   background:rgba(255,255,255,.07);color:#f7f1e6;border:1px solid rgba(242,195,91,.35);backdrop-filter:blur(6px)}
 .theme:hover{background:rgba(255,255,255,.14)}
@@ -62,9 +70,20 @@ h1,h2,h3{font-family:var(--serif)}
   linear-gradient(225deg,#f2c35b 25%,transparent 25%) -8px 0/16px 16px,#0a0e24;border-bottom:2px solid #f2c35b;opacity:.9}
 
 /* ---------- layout ---------- */
-main{max-width:880px;margin:-40px auto 0;padding:0 16px 40px;position:relative}
+main{max-width:1240px;margin:-34px auto 0;padding:0 20px 40px;position:relative;
+  display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
+.setup{min-width:0}
+.flow{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:14px 10px;list-style:none;
+  background:var(--panel);border:1px solid var(--line-strong);border-radius:18px;box-shadow:var(--shadow)}
+.flow li{position:relative;display:flex;align-items:center;gap:11px;padding:4px 14px;color:var(--muted);transition:color .3s}
+.flow li+li{border-left:1px solid var(--line)}
+.flow b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line-strong);font:700 15px var(--serif)}
+.flow strong{display:block;font-size:14.5px;line-height:1.3;color:inherit}.flow small{display:block;font-size:12.5px;line-height:1.35}
+.flow .done,.flow .now{color:var(--ink)}
+.flow .done b{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.flow .now b{background:var(--btn);border-color:var(--btn-line);color:var(--btn-ink);animation:beat 1.6s ease-out infinite}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 28px 24px;margin:0 0 22px;box-shadow:var(--shadow);transition:background-color .3s}
-.panel>h2{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:26px}
+.panel>h2{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:24px}.plan-panel>h2{font-size:30px}
 .panel>.sub{margin:0 0 18px;color:var(--muted)}
 .step{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 17px var(--serif);color:#1c1405;
   background:radial-gradient(circle at 35% 30%,#fff3cf,#f2c35b 60%,#c98f2a);box-shadow:0 0 0 3px var(--panel),0 0 0 4px #f2c35b,0 0 18px rgba(242,195,91,.35)}
@@ -73,7 +92,7 @@ main{max-width:880px;margin:-40px auto 0;padding:0 16px 40px;position:relative}
 input,button,select,textarea{font:inherit;color:inherit}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--input-line);border-radius:11px;background:var(--input);color:var(--ink);transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
-textarea{min-height:78px;resize:vertical}::placeholder{color:var(--muted);opacity:.75}
+textarea{min-height:104px;resize:vertical}::placeholder{color:var(--muted);opacity:.75}
 button,a.button{display:inline-flex;align-items:center;gap:6px;padding:10px 17px;border-radius:999px;border:1px solid var(--btn-line);
   background:var(--btn);color:var(--btn-ink);font-weight:650;cursor:pointer;text-decoration:none;transition:transform .12s,box-shadow .2s,filter .2s}
 button:hover,a.button:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px var(--gold);filter:brightness(1.05)}
@@ -95,9 +114,9 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;margin-top:14
 .drop:hover,.drop.over{border-color:var(--gold);transform:scale(1.01);box-shadow:var(--glow)}
 .drop input{display:none}.drop .icon{width:48px;height:48px;margin:0 auto 8px;display:block;color:var(--gold)}
 .drop strong{font:700 20px var(--serif);color:var(--accent)}
-.poster{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;animation:rise .35s both}
+.poster{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;animation:rise .35s both}
 .poster img{width:56px;height:56px;object-fit:cover;border-radius:9px;background:var(--gold-soft)}
-.poster .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.poster .name{flex:1 1 calc(100% - 80px);min-width:0;overflow-wrap:anywhere;font-weight:600}.poster button:last-child{margin-left:auto}
 .chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--gold-soft);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.ok::before{content:"✓";font-weight:700}
 .chip.bad{background:var(--bad-bg);color:var(--bad);white-space:normal}
@@ -107,6 +126,10 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;margin-top:14
 .ask{border-radius:16px;padding:16px;background:linear-gradient(var(--card-soft),var(--card-soft)) padding-box,
   linear-gradient(120deg,#f2c35b,#8b6cff,#f2c35b) border-box;border:1.5px solid transparent;background-size:100% 100%,200% 200%;animation:shimmer 8s linear infinite}
 .ask label{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--accent);margin-bottom:8px}.spark{color:var(--gold)}
+.tips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.tips:empty{display:none}
+button.tip{padding:3px 11px;font-size:13px;font-weight:600;background:var(--gold-soft);color:var(--gold-text);border-color:transparent}
+button.tip:hover{border-color:var(--gold);transform:none;box-shadow:none}
+#more .grid{margin-top:10px}
 #pairs label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
 
 /* ---------- status ---------- */
@@ -123,7 +146,10 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;margin-top:14
 .card details img{max-width:100%;margin-top:8px;border-radius:8px;border:1px solid var(--line)}
 
 /* ---------- plan ---------- */
-.empty{text-align:center;color:var(--muted);padding:28px 10px 10px}
+.empty{text-align:center;color:var(--muted);padding:34px 10px 14px}
+.ghosts{display:grid;gap:12px;margin:26px auto 0;max-width:520px}
+.ghosts i{display:block;height:74px;border-radius:14px;border:1.5px dashed var(--line-strong);opacity:.75;
+  background:linear-gradient(90deg,var(--gold-soft) 92px,transparent 92px)}.ghosts i+i{opacity:.45}.ghosts i+i+i{opacity:.2}
 .empty b{display:block;font:700 20px var(--serif);color:var(--accent);margin-bottom:2px}
 .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px}
 .stat{background:radial-gradient(100% 100% at 50% 0,var(--gold-soft),transparent 80%),var(--card-soft);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
@@ -138,7 +164,8 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;margin-top:14
 .timeline span{position:absolute;top:4px;bottom:4px;border-radius:7px;color:var(--block-ink);font-size:11.5px;font-weight:650;padding:5px 7px;overflow:hidden;white-space:nowrap;
   background:var(--block);animation:grow .6s cubic-bezier(.3,.7,.2,1) both;transform-origin:left}
 .timeline span.travel{background:repeating-linear-gradient(45deg,var(--line-strong) 0 4px,transparent 4px 9px)}
-.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.scale{position:relative;height:18px;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.scale span{position:absolute;transform:translateX(-50%)}.scale span:first-child{transform:none}.scale span:last-child{transform:translateX(-100%)}
 
 /* concert ticket with a perforated time stub */
 #plan>.card{display:grid;grid-template-columns:104px 1fr;column-gap:18px;padding:0;position:relative;border-radius:14px;box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}
@@ -190,18 +217,25 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 34p
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.3;transform:scale(.7)}}
+@keyframes scan{0%,100%{transform:translateY(-100%)}55%,70%{transform:translateY(200%)}}
+@keyframes deal{from{opacity:0;transform:translate(-70px,-40px) rotate(-9deg)}to{opacity:1;transform:none}}
+@keyframes beat{from{box-shadow:0 0 0 0 var(--gold)}to{box-shadow:0 0 0 11px transparent}}
 @keyframes stage{to{transform:translate(6%,-4%) scale(1.08)}}@keyframes shimmer{to{background-position:0 0,200% 0}}
+@media (max-width:1020px){main{grid-template-columns:minmax(0,1fr);max-width:820px;gap:18px}}
 @media (max-width:760px){
+  main{padding:0 14px 32px}.stage{height:270px;max-width:360px;width:100%;margin:auto}
+  .demo-poster{top:14px}.demo-ticket.t1{top:140px}.demo-ticket.t2{top:206px;right:0}
+  .demo-ticket b{width:62px;font-size:17px}.demo-ticket span{padding:8px 11px}.demo-ticket strong{font-size:15px}
+  .flow{padding:12px 2px}.flow li{flex-direction:column;gap:5px;padding:0 4px;text-align:center}.flow small{display:none}.flow strong{font-size:12.5px}
   .hero-in{grid-template-columns:1fr;padding:56px 20px 70px}
-  #kolam{position:absolute;right:-110px;top:150px;width:320px;opacity:.4;pointer-events:none}
-  .panel{padding:20px 16px 18px;border-radius:18px}.grid{grid-template-columns:1fr}
+  .panel{padding:20px 16px 18px;border-radius:18px}
   .summary{gap:6px}.stat{padding:8px 4px}.stat b{font-size:23px}
   #plan>.card{grid-template-columns:84px 1fr;column-gap:14px}#plan>.card::before,#plan>.card::after{left:76px}
   #plan>.card>.time .s{font-size:22px}.gap{margin-left:41px}
   .week-grid{grid-template-columns:46px repeat(var(--days),minmax(170px,1fr))}
   .blk.off span{display:none}.blk{font-size:11.5px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.demo-poster i{display:none}*,*::before,*::after{animation:none!important;transition:none!important}
   #kolam .line{stroke-dashoffset:0}#kolam .dot{opacity:.95}}
 
 /* ---------- print / save as PDF: just the plan, ink-friendly ---------- */
@@ -210,7 +244,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 34p
   html[data-theme]{--ink:#000;--muted:#444;--accent:#000;--gold:#555;--gold-text:#000;--gold-soft:#fff;--line:#bbb;--line-strong:#888;
     --panel:#fff;--card:#fff;--card-soft:#fff;--stub:#fff;--stub-ink:#000;--pin-stub:#fff;--pin-ink:#000;color-scheme:light}
   body{background:#fff}
-  .hero,footer,.panel:not(.plan-panel),.plan-panel>.sub,.plan-panel>.row,#status,#review,#plan>.row,#plan>.summary,#plan>.week,
+  main{display:block}.hero,footer,.flow,.panel:not(.plan-panel),.plan-panel>.sub,.plan-panel>.row,#status,#review,#plan>.row,#plan>.summary,#plan>.week,
   #plan>.timeline,#plan>.scale,#plan details,#plan>.card>.row,.step{display:none!important}
   main{margin:0;max-width:none;padding:0}.panel{border:0;box-shadow:none;padding:0}
   .print-only{display:block;color:#444;margin:0 0 8px}
@@ -234,18 +268,27 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 34p
         <button class="gold" id="sample">▶ Try a sample poster</button>
         <a class="button outline" href="#add">Use my own posters</a>
       </div>
-      <ol class="flow" aria-label="How it works">
-        <li><b>1</b>Reader agent</li><li><b>2</b>Checker agent</li><li><b>3</b>You confirm</li><li><b>4</b>Planner</li>
-      </ol>
     </div>
-    <svg id="kolam" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+    <div class="stage" aria-hidden="true">
+      <svg id="kolam" viewBox="-100 -100 200 200"></svg>
+      <figure class="demo-poster"><img src="sample-poster.jpg" alt=""><i></i></figure>
+      <div class="demo-ticket t1"><b>10:00</b><span><strong>Sample Artist A</strong>Example Hall</span></div>
+      <div class="demo-ticket t2"><b>16:00</b><span><strong>Sample Artist C</strong>Example Hall</span></div>
+    </div>
   </div>
   <div class="zari"></div>
 </header>
 
 <main>
+<ol class="flow" id="flow" aria-label="Progress">
+  <li><b>1</b><span><strong>Reader agent</strong><small>Transcribes the poster</small></span></li>
+  <li><b>2</b><span><strong>Checker agent</strong><small>Flags anything doubtful</small></span></li>
+  <li><b>3</b><span><strong>You confirm</strong><small>Nothing is guessed</small></span></li>
+  <li><b>4</b><span><strong>Planner</strong><small>Builds a clash-free plan</small></span></li>
+</ol>
+<div class="setup">
 <section class="panel" id="add">
-  <h2><span class="step">1</span>Add schedule posters</h2>
+  <h2>Add schedule posters</h2>
   <p class="sub">Photos or screenshots. Add as many sabhas as you like.</p>
   <label class="drop" id="drop">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
@@ -257,7 +300,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 34p
 </section>
 
 <section class="panel">
-  <h2><span class="step">2</span>Tell us what you like</h2>
+  <h2>Tell us what you like</h2>
   <p class="sub">Everything is optional. Favourites get priority; the plan never double-books you.</p>
   <div class="ask">
     <label for="wish"><span class="spark" aria-hidden="true">✦</span>Say it in your own words</label>
@@ -266,7 +309,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 34p
   </div>
   <div class="grid">
     <label class="full">Favourite artists (comma separated)<input id="artists" placeholder="Artists you never want to miss"></label>
+    <div class="full tips" id="tips-artists"></div>
     <label class="full">Favourite ragas (comma separated)<input id="ragas" placeholder="e.g. Todi, Kalyani"></label>
+    <div class="full tips" id="tips-ragas"></div>
+  </div>
+  <details id="more"><summary>Free hours, travel and meals</summary>
+  <div class="grid">
     <label>Free from<input type="time" id="from" value="09:00"></label>
     <label>Until<input type="time" id="to" value="21:30"></label>
     <label>Minutes between venues<input type="number" id="travel" value="30" min="0" max="240"></label>
@@ -275,10 +323,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 34p
     <label>Meal break until<input type="time" id="meal_to"></label>
   </div>
   <details id="pairs-box" hidden><summary>Travel time between specific venues</summary><div id="pairs"></div></details>
+  </details>
 </section>
+</div>
 
 <section class="panel plan-panel">
-  <h2><span class="step">3</span>Your plan</h2>
+  <h2>Your plan</h2>
   <p class="print-only">Made with Margazhi Planner</p>
   <p class="sub">Pin must-sees, mark cancellations, and take it with you.</p>
   <div class="row"><button id="go">Make my plan</button><button class="ghost" id="reset">Start over</button></div>
@@ -350,9 +400,37 @@ function restore() {
   } catch { localStorage.removeItem(STORE); }
 }
 
+/* ---------- progress tracker: follows what is really happening ---------- */
+function drawFlow() {
+  const has = state => posters.some(p => p.state === state);
+  const now = has("reading") ? 0 : has("checking") ? 1 : $("review").querySelector(".card") ? 2 : lastPlan && concerts.length ? 4 : -1;
+  [...$("flow").children].forEach((li, i) => {
+    li.className = i < now ? "done" : i === now ? "now" : "";
+    li.firstElementChild.textContent = i < now ? "✓" : i + 1;
+    if (i === now) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  });
+}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+/* ---------- one-tap favourites, taken from the posters that were read ---------- */
+function drawTips() {
+  const sure = concerts.filter(c => !c.unclear || c.confirmed);
+  for (const [id, names] of [["artists", sure.map(c => c.artist)], ["ragas", sure.flatMap(c => c.ragas || [])]]) {
+    const box = $("tips-" + id), chosen = list(id).map(x => x.toLowerCase()), seen = new Set();
+    const fresh = names.filter(n => typeof n === "string" && n.trim() && !n.includes(",") && !chosen.includes(n.trim().toLowerCase())
+      && !seen.has(n.trim().toLowerCase()) && seen.add(n.trim().toLowerCase())).slice(0, 8);
+    box.replaceChildren();
+    if (fresh.length) box.append("On your posters:");
+    for (const n of fresh) {
+      const b = el("button", "+ " + n.trim(), box, "tip"); b.type = "button";
+      b.onclick = () => { $(id).value = [...list(id), n.trim()].join(", "); run(replan); };
+    }
+  }
+}
+
 /* ---------- step 1: posters, one at a time, one failure never stops the rest ---------- */
 function drawPosters() {
-  $("posters").replaceChildren();
+  $("posters").replaceChildren(); drawFlow();
   for (const p of posters) {
     const row = el("div", "", $("posters"), "poster");
     const img = el("img", "", row); img.alt = "";
@@ -398,6 +476,8 @@ async function addFiles(files) {
   for (const p of fresh) if (p.image) await readOne(p);
   const failed = fresh.filter(p => p.state === "failed").length;
   await replan();
+  const panel = document.querySelector(".plan-panel");
+  if (panel.getBoundingClientRect().top > innerHeight * .6) panel.scrollIntoView({behavior: calm()});
   if (failed) throw new Error(`${failed} poster${failed > 1 ? "s" : ""} could not be read. Use Retry.`);
 }
 
@@ -434,7 +514,8 @@ $("fill").onclick = () => run(async () => {
     $(id).value = id === "max" ? String(Math.min(v, 4)) : v; changed.push(id.replace("_", " "));
   }
   if (!changed.length) throw new Error("the preferences agent found no settings in that text");
-  save();
+  if (["from", "to", "travel", "max", "meal from", "meal to"].some(x => changed.includes(x))) $("more").open = true;
+  drawTips(); save();
   return "Preferences agent filled in: " + changed.join(", ") + ". Check them, then make your plan.";
 }, "Preferences agent is reading your request...");
 
@@ -453,7 +534,7 @@ function timeline(day, items) {
     s.style.left = (starts[i] - lo) / span * 100 + "%"; s.style.width = (ends[i] - starts[i]) / span * 100 + "%";
   });
   const scale = el("div", "", null, "scale");
-  for (const m of [lo, Math.round((lo + hi) / 120) * 60, hi]) el("span", clock(m), scale);
+  for (const m of [lo, Math.round((lo + hi) / 120) * 60, hi]) el("span", clock(m), scale).style.left = (m - lo) / span * 100 + "%";
   return [bar, scale];
 }
 function weekView(out) {
@@ -552,7 +633,7 @@ function drawPlan(out) {
     if (icsUrl) URL.revokeObjectURL(icsUrl);
     icsUrl = URL.createObjectURL(new Blob([out.ics], {type: "text/calendar"}));
     const cal = el("a", "Add to calendar", bar, "button"); cal.href = icsUrl; cal.download = "margazhi-plan.ics";
-    const wa = el("a", "Share on WhatsApp", bar, "button"); wa.target = "_blank"; wa.rel = "noopener";
+    const wa = el("a", "Share on WhatsApp", bar, "button ghost"); wa.target = "_blank"; wa.rel = "noopener";
     wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText(out.schedule));
     el("button", "Print / PDF", bar, "ghost").onclick = () => window.print();
     let shown = 0;
@@ -614,16 +695,17 @@ function drawPlan(out) {
 }
 function emptyPlan() {
   const box = el("div", "", null, "empty");
-  el("b", "Your plan appears here", box); box.append("Add a poster above, or try the sample.");
+  el("b", "Your plan appears here", box); box.append("Add a poster, or try the sample to see how it works.");
+  const ghosts = el("div", "", box, "ghosts"); for (let i = 0; i < 3; i++) el("i", "", ghosts);
   $("plan").replaceChildren(box);
 }
 async function replan() {
-  drawPairs();
-  if (!concerts.length) { lastPlan = null; $("review").replaceChildren(); emptyPlan(); return; }
+  drawPairs(); drawTips();
+  if (!concerts.length) { lastPlan = null; $("review").replaceChildren(); emptyPlan(); drawFlow(); return; }
   const out = await post("/plan", {concerts, prefs: prefs()});
   lastPlan = out;
   drawReview(out.needs_review);
-  drawPlan(out);
+  drawPlan(out); drawFlow();
 }
 
 /* ---------- wiring ---------- */
@@ -637,7 +719,7 @@ drop.ondrop = e => {
   if (files.length) run(() => addFiles(files), "Reading posters...");
 };
 $("sample").onclick = () => run(async () => {
-  $("add").scrollIntoView({behavior: "smooth"});
+  $("flow").scrollIntoView({behavior: calm()});
   const blob = await (await fetch("sample-poster.jpg")).blob();
   await addFiles([new File([blob], "Sample poster (fictional)", {type: "image/jpeg"})]);
 }, "Reading the sample poster...");
@@ -646,7 +728,7 @@ $("reset").onclick = () => {
   if (!confirm("Remove all posters, concerts and settings?")) return;
   localStorage.removeItem(STORE); location.reload();
 };
-for (const f of FIELDS) $(f).addEventListener("change", save);
+for (const f of FIELDS) $(f).addEventListener("change", () => { save(); drawTips(); });
 /* ---------- kolam: drawn once, like the morning kolam at a Margazhi doorstep ---------- */
 (function kolam() {
   const svg = $("kolam"), NS = "http://www.w3.org/2000/svg";
@@ -680,7 +762,7 @@ $("theme").onclick = () => {
 applyTheme(document.documentElement.dataset.theme);
 
 restore(); drawPosters();
-if (lastPlan && concerts.length) { drawReview(lastPlan.needs_review); drawPlan(lastPlan); }
+if (lastPlan && concerts.length) { drawReview(lastPlan.needs_review); drawPlan(lastPlan); drawFlow(); } else emptyPlan();
 if (concerts.length) run(async () => {
   try { await replan(); }
   catch (e) {
