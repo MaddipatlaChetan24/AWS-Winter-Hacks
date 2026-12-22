@@ -173,7 +173,6 @@ The planner is also checked against a brute-force search on 300 random days.
 - Travel times are numbers you enter, not live traffic.
 - When a poster shows no end time, the planner assumes 2 hours and says so.
 
-
 <div align="center">
 <sub>Built with Amazon Bedrock, Strands Agents, AWS Lambda and Python</sub>
 </div>
